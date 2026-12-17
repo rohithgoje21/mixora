@@ -230,6 +230,10 @@ and `@sentry/react-native`) require compileSdk 37+.
     WordsSheet)
 - **Daily limit:** each target language counts as one translation, and a
   document counts as one.
+- **Update notice:** `src/update/` asks GitHub's releases API (no user
+  data) at most once a day and shows a banner on the Translate tab. Release
+  tags must be `v` + `app.json` version. It is skipped in `__DEV__`, and
+  Settings > Check for updates always asks.
 - **Permissions:** CAMERA and RECORD_AUDIO only (plus INTERNET,
   MODIFY_AUDIO_SETTINGS, VIBRATE). Storage, overlay and background-audio
   permissions are blocked in `app.json`.

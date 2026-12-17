@@ -2,8 +2,8 @@
 
 Expo (React Native) app with TypeScript and Expo Router. Version 1 ran in
 Expo Go; from Version 2 on it runs as an **EAS development build** instead,
-since native modules (text-selection, share intent, camera, voice, Play
-Integrity) can't load in Expo Go.
+since native modules (text-selection, share intent, camera, voice) can't
+load in Expo Go.
 
 ## Run it
 
@@ -89,3 +89,6 @@ see `src/utils/crashReporting.ts`. In a development build, Settings has a
   `DetectedLanguagesRow`, `SentenceList`, `ResultCard`, etc.).
 - `src/constants/` -- colours, per-language colour palette, RTL language list.
 - `src/hooks/` -- the theme-preference context (system/light/dark).
+- `src/update/` -- the once-a-day check against GitHub Releases and the
+  "new version available" banner (skipped in development builds; Settings >
+  Check for updates always works).

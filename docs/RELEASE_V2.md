@@ -95,7 +95,8 @@ Mixora 2.0
 
 ## 5. How people install it
 
-Put this text in the README or the release notes:
+The same steps are in the repo's `README.md`; paste them into the release
+notes too:
 
 1. Open the Releases page on your phone and download
    `mixora-2.0.0-arm64.apk`. If that doesn't install, use the armv7 one.
@@ -129,7 +130,13 @@ Fill in its `{your contact email}` placeholder before you release.
 2. Build both profiles again with the same EAS account, so the same signing
    key is used.
 3. Create a new GitHub Release with a new tag, for example `v2.0.1`.
-   Obtainium users get the update on their own.
+   - The tag must be `v` + the exact `version` from `app.json`. The app's
+     update banner compares the two.
+   - Don't mark it as a pre-release. GitHub's "latest release" answer, which
+     the app reads, skips pre-releases and drafts.
+4. Within a day, people on older versions see "Mixora 2.0.1 is available"
+   on the Translate tab, or straight away from Settings > Check for
+   updates. Obtainium users get the update on their own.
 
 ## 8. Things to watch
 

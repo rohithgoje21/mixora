@@ -31,6 +31,7 @@ import {
 import { getSettings, updateSettings } from '@/src/storage/settings';
 import { DAILY_LIMIT } from '@/src/storage/usage';
 import { MAX_INPUT_LENGTH, translateAndSave } from '@/src/translation/translateAndSave';
+import { UpdateBanner } from '@/src/update/UpdateBanner';
 import { VoiceInputModal } from '@/src/voice/VoiceInputModal';
 
 type Status = 'idle' | 'loading' | 'success' | 'error' | 'limit-reached';
@@ -218,6 +219,7 @@ export default function TranslateScreen() {
           Paste text in any mix of languages and translate it all at once.
         </Text>
       </View>
+      <UpdateBanner />
 
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}

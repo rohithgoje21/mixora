@@ -1,5 +1,4 @@
 import { Ionicons } from '@expo/vector-icons';
-import Constants from 'expo-constants';
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import {
@@ -24,6 +23,7 @@ import { PRIVACY_POLICY_URL } from '@/src/constants/links';
 import { useThemePreference } from '@/src/hooks/ThemePreferenceContext';
 import { getSettings, updateSettings } from '@/src/storage/settings';
 import type { RomanizedMode, ThemePreference } from '@/src/storage/types';
+import { checkForUpdateNow, currentVersion, type AvailableUpdate } from '@/src/update/checkForUpdate';
 import { sendTestError } from '@/src/utils/crashReporting';
 
 const THEME_OPTIONS: { label: string; value: ThemePreference }[] = [
@@ -56,6 +56,10 @@ export default function SettingsScreen() {
   const [romanizedMode, setRomanizedMode] = useState<RomanizedMode>('under');
   const [urlInput, setUrlInput] = useState('');
   const [testStatus, setTestStatus] = useState<'idle' | 'testing' | 'ok' | 'fail'>('idle');
+  const [updateStatus, setUpdateStatus] = useState<
+    'idle' | 'checking' | 'latest' | 'available' | 'fail'
+  >('idle');
+  const [update, setUpdate] = useState<AvailableUpdate | null>(null);
 
   useEffect(() => {
     getSettings().then((settings) => {
@@ -101,6 +105,17 @@ export default function SettingsScreen() {
       setTestStatus(ok ? 'ok' : 'fail');
     } catch {
       setTestStatus('fail');
+    }
+  }
+
+  async function handleCheckForUpdate() {
+    setUpdateStatus('checking');
+    try {
+      const found = await checkForUpdateNow();
+      setUpdate(found);
+      setUpdateStatus(found ? 'available' : 'latest');
+    } catch {
+      setUpdateStatus('fail');
     }
   }
 
@@ -228,12 +243,42 @@ export default function SettingsScreen() {
 
         <Section title="About" mutedColor={mutedText}>
           <Text style={{ color: text, fontSize: 15 }}>
-            Mixora v{Constants.expoConfig?.version ?? '1.0.0'}
+            Mixora v{currentVersion()}
           </Text>
           <Text style={[styles.helper, { color: mutedText }]}>
             Paste text that mixes several languages, pick one target language, and get a clean
             translation. Free and open source.
           </Text>
+          <Pressable
+            onPress={handleCheckForUpdate}
+            disabled={updateStatus === 'checking'}
+            accessibilityRole="button"
+            style={[styles.testButton, { borderColor: border }]}>
+            {updateStatus === 'checking' ? (
+              <ActivityIndicator size="small" />
+            ) : (
+              <Text style={{ color: tint, fontWeight: '700' }}>Check for updates</Text>
+            )}
+          </Pressable>
+          {updateStatus === 'latest' && (
+            <Text style={{ color: success, marginTop: 6 }}>You have the latest version.</Text>
+          )}
+          {updateStatus === 'fail' && (
+            <Text style={{ color: danger, marginTop: 6 }}>
+              Couldn’t check right now. Check your internet connection and try again.
+            </Text>
+          )}
+          {updateStatus === 'available' && update && (
+            <View style={{ marginTop: 6 }}>
+              <Text style={{ color: text }}>Mixora {update.version} is available.</Text>
+              <Pressable
+                onPress={() => Linking.openURL(update.pageUrl)}
+                accessibilityRole="link"
+                style={styles.privacyLink}>
+                <Text style={{ color: tint, fontWeight: '700' }}>Download it</Text>
+              </Pressable>
+            </View>
+          )}
           <Pressable
             onPress={() => Linking.openURL(PRIVACY_POLICY_URL)}
             accessibilityRole="link"
