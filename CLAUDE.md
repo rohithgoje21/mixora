@@ -76,12 +76,18 @@ Use this paragraph to test every step. It has 10 languages.
 | 0 | Project setup and CLAUDE.md | done |
 | 1 | Backend translation API | done |
 | 2 | Backend tests and Docker | done |
-| 3 | Expo app and Translate screen | pending |
-| 4 | Language tags and sentence view | pending |
-| 5 | Copy, share, read aloud | pending |
-| 6 | History and settings | pending |
-| 7 | Polish and edge cases | pending |
+| 3 | Expo app and Translate screen | done |
+| 4 | Language tags and sentence view | done |
+| 5 | Copy, share, read aloud | done |
+| 6 | History and settings | done |
+| 7 | Polish and edge cases | done |
 | 8 | Deploy backend and build APK | not started here — needs your own Azure/Render + EAS accounts |
 | 9 | Publish on Google Play | not started here — needs your own Google Play Console account |
 
 Update the Status column as each step finishes.
+
+Note on "done" for 3-7: verified with `npx tsc --noEmit`, `npx expo-doctor` and
+`npx expo export` (clean Metro bundle, 0 errors) -- not yet run on a physical
+phone, since that needs Expo Go and a live Anthropic API key. Before trusting
+it fully, run it for real: `cd backend && uvicorn app.main:app --reload`,
+then `cd mobile && npx expo start` and scan the QR code with Expo Go.

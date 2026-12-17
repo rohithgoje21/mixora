@@ -1,11 +1,17 @@
 import logging
 
-from fastapi import FastAPI, HTTPException, Request
-from fastapi.middleware.cors import CORSMiddleware
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 
 from app.languages import SUPPORTED_LANGUAGE_NAMES, SUPPORTED_LANGUAGES
-from app.models import HealthResponse, Language, TranslateRequest, TranslateResponse
+from app.models import (
+    HealthResponse,
+    Language,
+    ReportRequest,
+    TranslateRequest,
+    TranslateResponse,
+)
+from app.security import rate_limit, require_app_key
 from app.translator import TranslationFailed, TranslationTimedOut, translate
 
 logging.basicConfig(level=logging.INFO)
@@ -13,12 +19,8 @@ logger = logging.getLogger("mixed-translator")
 
 app = FastAPI(title="Mixed Translator API")
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+# No CORS middleware: this API is called from the native app (Expo Go /
+# the installed APK), never from a browser, so CORS does not apply.
 
 
 @app.exception_handler(Exception)
@@ -38,7 +40,11 @@ def languages() -> list[Language]:
     return SUPPORTED_LANGUAGES
 
 
-@app.post("/translate", response_model=TranslateResponse)
+@app.post(
+    "/translate",
+    response_model=TranslateResponse,
+    dependencies=[Depends(require_app_key), Depends(rate_limit)],
+)
 def translate_text(body: TranslateRequest) -> TranslateResponse:
     if body.target_language not in SUPPORTED_LANGUAGE_NAMES:
         raise HTTPException(
@@ -56,3 +62,16 @@ def translate_text(body: TranslateRequest) -> TranslateResponse:
     except TranslationFailed as exc:
         logger.error("translation failed: %s", exc)
         raise HTTPException(status_code=502, detail="Translation service could not process this text")
+
+
+@app.post("/report", dependencies=[Depends(require_app_key)])
+def report_translation(body: ReportRequest) -> dict[str, str]:
+    # Logged only -- Google Play's AI content policy expects a way for users
+    # to flag a wrong or offensive translation. Never log the reporter's
+    # identity; we don't collect one.
+    logger.warning(
+        "translation reported: target=%s reason=%s",
+        body.target_language,
+        body.reason or "(no reason given)",
+    )
+    return {"status": "received"}

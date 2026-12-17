@@ -1,0 +1,251 @@
+import { Ionicons } from '@expo/vector-icons';
+import Constants from 'expo-constants';
+import { useEffect, useState } from 'react';
+import type { ReactNode } from 'react';
+import {
+  ActivityIndicator,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { checkHealth, getLanguages } from '@/src/api/client';
+import type { Language } from '@/src/api/types';
+import { LanguagePickerModal } from '@/src/components/LanguagePickerModal';
+import { useThemeColor } from '@/src/components/Themed';
+import { useThemePreference } from '@/src/hooks/ThemePreferenceContext';
+import { getSettings, updateSettings } from '@/src/storage/settings';
+import type { ThemePreference } from '@/src/storage/types';
+
+const THEME_OPTIONS: { label: string; value: ThemePreference }[] = [
+  { label: 'System', value: 'system' },
+  { label: 'Light', value: 'light' },
+  { label: 'Dark', value: 'dark' },
+];
+
+export default function SettingsScreen() {
+  const background = useThemeColor({}, 'background');
+  const text = useThemeColor({}, 'text');
+  const mutedText = useThemeColor({}, 'mutedText');
+  const border = useThemeColor({}, 'border');
+  const card = useThemeColor({}, 'card');
+  const tint = useThemeColor({}, 'tint');
+  const danger = useThemeColor({}, 'danger');
+  const success = useThemeColor({}, 'success');
+  const { preference, setPreference } = useThemePreference();
+
+  const [defaultLanguage, setDefaultLanguage] = useState('English');
+  const [languages, setLanguages] = useState<Language[]>([]);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [urlInput, setUrlInput] = useState('');
+  const [testStatus, setTestStatus] = useState<'idle' | 'testing' | 'ok' | 'fail'>('idle');
+
+  useEffect(() => {
+    getSettings().then((settings) => {
+      setDefaultLanguage(settings.defaultLanguage);
+      setUrlInput(settings.backendUrlOverride ?? '');
+      getLanguages(settings.backendUrlOverride).then(setLanguages).catch(() => {});
+    });
+  }, []);
+
+  async function handleSelectDefaultLanguage(language: string) {
+    setDefaultLanguage(language);
+    await updateSettings({ defaultLanguage: language });
+  }
+
+  async function handleUrlBlur() {
+    const trimmed = urlInput.trim();
+    await updateSettings({ backendUrlOverride: trimmed || null });
+    setTestStatus('idle');
+  }
+
+  async function handleTestConnection() {
+    setTestStatus('testing');
+    try {
+      const ok = await checkHealth(urlInput.trim() || null);
+      setTestStatus(ok ? 'ok' : 'fail');
+    } catch {
+      setTestStatus('fail');
+    }
+  }
+
+  return (
+    <SafeAreaView style={[styles.screen, { backgroundColor: background }]} edges={['bottom']}>
+      <ScrollView contentContainerStyle={styles.content}>
+        <Text style={[styles.heading, { color: text }]}>Settings</Text>
+
+        <Section title="Default target language" mutedColor={mutedText}>
+          <Pressable
+            onPress={() => setPickerOpen(true)}
+            accessibilityRole="button"
+            style={[styles.row, { borderColor: border, backgroundColor: card }]}>
+            <Text style={{ color: text, fontSize: 15 }}>{defaultLanguage}</Text>
+            <Ionicons name="chevron-forward" size={18} color={mutedText} />
+          </Pressable>
+        </Section>
+
+        <Section title="Backend URL" mutedColor={mutedText}>
+          <TextInput
+            value={urlInput}
+            onChangeText={setUrlInput}
+            onBlur={handleUrlBlur}
+            placeholder="http://192.168.1.5:8000"
+            placeholderTextColor={mutedText}
+            autoCapitalize="none"
+            autoCorrect={false}
+            keyboardType="url"
+            style={[styles.input, { color: text, borderColor: border, backgroundColor: card }]}
+            accessibilityLabel="Backend URL override"
+          />
+          <Text style={[styles.helper, { color: mutedText }]}>
+            Leave blank to use the app's built-in server address.
+          </Text>
+          <Pressable
+            onPress={handleTestConnection}
+            accessibilityRole="button"
+            style={[styles.testButton, { borderColor: border }]}>
+            {testStatus === 'testing' ? (
+              <ActivityIndicator size="small" />
+            ) : (
+              <Text style={{ color: tint, fontWeight: '700' }}>Test connection</Text>
+            )}
+          </Pressable>
+          {testStatus === 'ok' && (
+            <Text style={{ color: success, marginTop: 6 }}>Connected successfully.</Text>
+          )}
+          {testStatus === 'fail' && (
+            <Text style={{ color: danger, marginTop: 6 }}>
+              Could not reach the server at that address.
+            </Text>
+          )}
+        </Section>
+
+        <Section title="Theme" mutedColor={mutedText}>
+          <View style={styles.themeRow}>
+            {THEME_OPTIONS.map((option) => {
+              const isActive = preference === option.value;
+              return (
+                <Pressable
+                  key={option.value}
+                  onPress={() => setPreference(option.value)}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: isActive }}
+                  style={[
+                    styles.themeChip,
+                    { borderColor: isActive ? tint : border },
+                  ]}>
+                  <Text style={{ color: isActive ? tint : mutedText, fontWeight: '600' }}>
+                    {option.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </Section>
+
+        <Section title="About" mutedColor={mutedText}>
+          <Text style={{ color: text, fontSize: 15 }}>
+            Mixed Translator v{Constants.expoConfig?.version ?? '1.0.0'}
+          </Text>
+          <Text style={[styles.helper, { color: mutedText }]}>
+            Paste text that mixes several languages, pick one target language, and get a clean
+            translation -- powered by Claude.
+          </Text>
+        </Section>
+      </ScrollView>
+
+      <LanguagePickerModal
+        visible={pickerOpen}
+        languages={languages}
+        selected={defaultLanguage}
+        onSelect={handleSelectDefaultLanguage}
+        onClose={() => setPickerOpen(false)}
+      />
+    </SafeAreaView>
+  );
+}
+
+function Section({
+  title,
+  mutedColor,
+  children,
+}: {
+  title: string;
+  mutedColor: string;
+  children: ReactNode;
+}) {
+  return (
+    <View style={styles.section}>
+      <Text style={[styles.sectionTitle, { color: mutedColor }]}>{title.toUpperCase()}</Text>
+      {children}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+  },
+  content: {
+    padding: 20,
+    paddingBottom: 48,
+  },
+  heading: {
+    fontSize: 26,
+    fontWeight: '800',
+    marginBottom: 20,
+  },
+  section: {
+    marginBottom: 28,
+  },
+  sectionTitle: {
+    fontSize: 12,
+    fontWeight: '700',
+    letterSpacing: 0.5,
+    marginBottom: 8,
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: 12,
+    paddingHorizontal: 16,
+    minHeight: 48,
+  },
+  input: {
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: 12,
+    paddingHorizontal: 16,
+    minHeight: 48,
+    fontSize: 15,
+  },
+  helper: {
+    fontSize: 12,
+    marginTop: 6,
+  },
+  testButton: {
+    marginTop: 12,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: 10,
+    minHeight: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  themeRow: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  themeChip: {
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: 999,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    minHeight: 44,
+    justifyContent: 'center',
+  },
+});

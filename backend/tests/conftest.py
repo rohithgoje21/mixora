@@ -9,6 +9,13 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
+from app.security import reset_rate_limit_state
+
+
+@pytest.fixture(autouse=True)
+def _reset_rate_limit():
+    reset_rate_limit_state()
+    yield
 
 
 @pytest.fixture
