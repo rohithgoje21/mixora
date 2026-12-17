@@ -81,8 +81,8 @@ Use this paragraph to test every step. It has 10 languages.
 | 5 | Copy, share, read aloud | done |
 | 6 | History and settings | done |
 | 7 | Polish and edge cases | done |
-| 8 | Deploy backend and build APK | not started here — needs your own Azure/Render + EAS accounts |
-| 9 | Publish on Google Play | not started here — needs your own Google Play Console account |
+| 8 | Deploy backend and build APK | docs + configs ready (`docs/DEPLOY.md`, `mobile/eas.json`); not executed — needs your own Azure/Render + Expo account login |
+| 9 | Publish on Google Play | docs + privacy policy page ready (`docs/PUBLISH.md`, `privacy-policy/index.html`); not executed — needs your own Google Play Console account |
 
 Update the Status column as each step finishes.
 

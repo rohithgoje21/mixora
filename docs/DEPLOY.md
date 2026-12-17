@@ -1,0 +1,124 @@
+# Prompt 8: Deploy the backend and build the APK
+
+This is the one step that needs your own paid/live accounts -- an Azure
+subscription (or Render/Railway) and an Expo account for EAS Build. Nothing
+here was run for you; follow it yourself, in order, replacing anything in
+`{curly braces}`.
+
+Done when: the APK on your phone translates on mobile data, with your laptop
+shut down.
+
+## Part A: backend on Azure Container Apps
+
+Requires the Azure CLI (`az`), logged in (`az login`), and a subscription
+with billing enabled.
+
+```bash
+# 1. Variables -- edit these once, then copy/paste the rest as-is.
+RESOURCE_GROUP="mixed-translator-rg"
+LOCATION="centralindia"              # pick the Azure region closest to you
+ACR_NAME="mixedtranslatoracr{yourname}"   # must be globally unique, lowercase, no dashes
+ENV_NAME="mixed-translator-env"
+APP_NAME="mixed-translator-backend"
+
+# 2. Resource group
+az group create --name "$RESOURCE_GROUP" --location "$LOCATION"
+
+# 3. Azure Container Registry
+az acr create --resource-group "$RESOURCE_GROUP" --name "$ACR_NAME" --sku Basic
+az acr login --name "$ACR_NAME"
+
+# 4. Build and push the backend image (from the project root)
+az acr build --registry "$ACR_NAME" --image mixed-translator-backend:latest ./backend
+
+# 5. Container Apps environment
+az extension add --name containerapp --upgrade
+az provider register --namespace Microsoft.App
+az containerapp env create --name "$ENV_NAME" --resource-group "$RESOURCE_GROUP" --location "$LOCATION"
+
+# 6. The Container App itself, scaling 0 to 2 replicas, with your API key as
+#    a secret (never a plain environment variable).
+az containerapp create \
+  --name "$APP_NAME" \
+  --resource-group "$RESOURCE_GROUP" \
+  --environment "$ENV_NAME" \
+  --image "$ACR_NAME.azurecr.io/mixed-translator-backend:latest" \
+  --registry-server "$ACR_NAME.azurecr.io" \
+  --target-port 8000 \
+  --ingress external \
+  --min-replicas 0 \
+  --max-replicas 2 \
+  --secrets anthropic-api-key="{your real ANTHROPIC_API_KEY}" app-key="{make up a random string}" \
+  --env-vars ANTHROPIC_API_KEY=secretref:anthropic-api-key \
+             ANTHROPIC_MODEL=claude-haiku-5-5 \
+             APP_KEY=secretref:app-key
+```
+
+`az containerapp create` prints a URL like
+`https://mixed-translator-backend.{random}.{region}.azurecontainerapps.io` --
+that's your backend's HTTPS address. Save it; you'll need it for Part B.
+
+### The X-App-Key header
+
+`APP_KEY` above is a shared secret: the backend rejects any `/translate` or
+`/report` call that doesn't send a matching `X-App-Key` header (see
+`backend/app/security.py`). It stops a scraped URL from being hammered by a
+stranger's script. It does **not** stop a determined person: the key ships
+inside the APK, so anyone who decompiles the app can read it. Real protection
+would mean per-user auth and server-side quotas, which is out of scope for
+V1 -- the daily per-device cap (Prompt 7) and the rate limit are your other
+lines of defence.
+
+### Test the live URL
+
+```bash
+curl https://{your-container-app-url}/health
+
+curl -X POST https://{your-container-app-url}/translate \
+  -H "Content-Type: application/json" \
+  -H "X-App-Key: {the same random string you used above}" \
+  -d '{"text": "Hola, ¿cómo estás?", "target_language": "English"}'
+```
+
+### No Azure subscription?
+
+Deploy the backend Docker image to [Render](https://render.com) or
+[Railway](https://railway.app) instead: both build straight from
+`backend/Dockerfile`, let you set `ANTHROPIC_API_KEY` / `ANTHROPIC_MODEL` /
+`APP_KEY` as secret environment variables in their dashboard, and give you an
+HTTPS URL. Free tiers sleep when idle, so the first translation after a break
+can take 30 seconds or more.
+
+## Part B: APK with EAS Build
+
+Requires a free [expo.dev](https://expo.dev) account.
+
+```bash
+npm install -g eas-cli
+eas login
+```
+
+`mobile/eas.json` already has two profiles (`preview` -> installable APK,
+`production` -> Android App Bundle for Google Play; EAS manages the signing
+key and auto-increments `versionCode`). Edit the `env` block in
+`mobile/eas.json` first and replace:
+
+- `EXPO_PUBLIC_API_URL` with your Container App URL from Part A
+- `EXPO_PUBLIC_APP_KEY` with the same random string you used for `APP_KEY`
+
+Then, from `mobile/`:
+
+```bash
+eas build -p android --profile preview      # installable APK, for your own testing
+eas build -p android --profile production   # AAB, for Google Play (Prompt 9)
+```
+
+Each run prints a build page on expo.dev; when it finishes, that page has a
+QR code and a download link for the APK. On your phone: open the link (or
+scan the QR code) in a browser, download the `.apk`, and open it -- Android
+will ask permission to "install unknown apps" for your browser the first
+time, which is expected for a non-Play-Store install.
+
+Done when: with your laptop shut down and the phone on mobile data, you can
+open the installed APK, paste the test text, pick a target language, and get
+a translation.

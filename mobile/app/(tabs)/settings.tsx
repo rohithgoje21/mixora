@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import {
   ActivityIndicator,
+  Linking,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -17,6 +18,7 @@ import { checkHealth, getLanguages } from '@/src/api/client';
 import type { Language } from '@/src/api/types';
 import { LanguagePickerModal } from '@/src/components/LanguagePickerModal';
 import { useThemeColor } from '@/src/components/Themed';
+import { PRIVACY_POLICY_URL } from '@/src/constants/links';
 import { useThemePreference } from '@/src/hooks/ThemePreferenceContext';
 import { getSettings, updateSettings } from '@/src/storage/settings';
 import type { ThemePreference } from '@/src/storage/types';
@@ -155,6 +157,12 @@ export default function SettingsScreen() {
             Paste text that mixes several languages, pick one target language, and get a clean
             translation -- powered by Claude.
           </Text>
+          <Pressable
+            onPress={() => Linking.openURL(PRIVACY_POLICY_URL)}
+            accessibilityRole="link"
+            style={styles.privacyLink}>
+            <Text style={{ color: tint, fontWeight: '600' }}>Privacy policy</Text>
+          </Pressable>
         </Section>
       </ScrollView>
 
@@ -245,6 +253,11 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     paddingHorizontal: 16,
     paddingVertical: 8,
+    minHeight: 44,
+    justifyContent: 'center',
+  },
+  privacyLink: {
+    marginTop: 12,
     minHeight: 44,
     justifyContent: 'center',
   },

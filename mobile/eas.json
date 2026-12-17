@@ -1,0 +1,31 @@
+{
+  "cli": {
+    "version": ">= 14.0.0",
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "preview": {
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "{https://your-backend-url}",
+        "EXPO_PUBLIC_APP_KEY": "{the same value as the backend's APP_KEY secret}"
+      }
+    },
+    "production": {
+      "autoIncrement": true,
+      "android": {
+        "buildType": "app-bundle"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "{https://your-backend-url}",
+        "EXPO_PUBLIC_APP_KEY": "{the same value as the backend's APP_KEY secret}"
+      }
+    }
+  },
+  "submit": {
+    "production": {}
+  }
+}
