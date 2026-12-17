@@ -76,10 +76,10 @@ export default function SettingsScreen() {
   }
 
   return (
-    <SafeAreaView style={[styles.screen, { backgroundColor: background }]} edges={['bottom']}>
-      <ScrollView contentContainerStyle={styles.content}>
-        <Text style={[styles.heading, { color: text }]}>Settings</Text>
+    <SafeAreaView style={[styles.screen, { backgroundColor: background }]} edges={['top', 'bottom']}>
+      <Text style={[styles.heading, { color: text }]}>Settings</Text>
 
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <Section title="Default target language" mutedColor={mutedText}>
           <Pressable
             onPress={() => setPickerOpen(true)}
@@ -151,11 +151,11 @@ export default function SettingsScreen() {
 
         <Section title="About" mutedColor={mutedText}>
           <Text style={{ color: text, fontSize: 15 }}>
-            Mixed Translator v{Constants.expoConfig?.version ?? '1.0.0'}
+            Mixora v{Constants.expoConfig?.version ?? '1.0.0'}
           </Text>
           <Text style={[styles.helper, { color: mutedText }]}>
             Paste text that mixes several languages, pick one target language, and get a clean
-            translation -- powered by Claude.
+            translation -- powered by Gemini.
           </Text>
           <Pressable
             onPress={() => Linking.openURL(PRIVACY_POLICY_URL)}
@@ -200,12 +200,14 @@ const styles = StyleSheet.create({
   },
   content: {
     padding: 20,
+    paddingTop: 8,
     paddingBottom: 48,
   },
   heading: {
     fontSize: 26,
     fontWeight: '800',
-    marginBottom: 20,
+    paddingHorizontal: 20,
+    paddingTop: 12,
   },
   section: {
     marginBottom: 28,

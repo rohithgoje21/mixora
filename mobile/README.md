@@ -1,4 +1,4 @@
-# Mixed Translator mobile app
+# Mixora mobile app
 
 Expo (React Native) app with TypeScript and Expo Router. Runs in Expo Go --
 no custom native modules.

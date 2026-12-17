@@ -17,7 +17,7 @@ _hits: dict[str, list[float]] = defaultdict(list)
 
 def rate_limit(request: Request) -> None:
     """About 30 requests per minute per IP, so a single caller can't run up
-    the Claude API bill. In-memory, so it resets per process/replica -- fine
+    the Gemini API bill. In-memory, so it resets per process/replica -- fine
     for this app's scale."""
 
     ip = request.client.host if request.client else "unknown"

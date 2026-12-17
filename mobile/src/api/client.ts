@@ -1,6 +1,6 @@
 import type { Language, TranslateResult } from './types';
 
-const REQUEST_TIMEOUT_MS = 40_000;
+const REQUEST_TIMEOUT_MS = 65_000;
 const DEFAULT_BASE_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:8000';
 const APP_KEY = process.env.EXPO_PUBLIC_APP_KEY;
 

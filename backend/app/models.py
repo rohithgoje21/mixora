@@ -1,4 +1,4 @@
-"""Pydantic v2 models for requests, responses and Claude's structured reply."""
+"""Pydantic v2 models for requests, responses and the model's structured reply."""
 
 from pydantic import BaseModel, Field
 
@@ -27,8 +27,8 @@ class TranslateResponse(BaseModel):
     detected_languages: list[str]
 
 
-class ClaudeTranslation(BaseModel):
-    """The shape we force Claude's tool call into, before we add
+class TranslationSchema(BaseModel):
+    """The shape we force the model's structured output into, before we add
     target_language and detected_languages ourselves."""
 
     sentences: list[SentenceResult]

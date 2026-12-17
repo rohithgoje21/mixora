@@ -15,6 +15,7 @@ export function ReportModal({ visible, onClose, onSubmit }: Props) {
   const text = useThemeColor({}, 'text');
   const mutedText = useThemeColor({}, 'mutedText');
   const tint = useThemeColor({}, 'tint');
+  const danger = useThemeColor({}, 'danger');
   const [reason, setReason] = useState('');
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
 
@@ -54,7 +55,7 @@ export function ReportModal({ visible, onClose, onSubmit }: Props) {
           />
           {status === 'sent' && <Text style={{ color: tint }}>Thanks, we'll look into it.</Text>}
           {status === 'error' && (
-            <Text style={{ color: '#d1392f' }}>Could not send the report. Try again.</Text>
+            <Text style={{ color: danger }}>Could not send the report. Try again.</Text>
           )}
           <View style={styles.row}>
             <Pressable

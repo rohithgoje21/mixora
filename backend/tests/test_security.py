@@ -1,12 +1,14 @@
-from tests.fakes import fake_tool_use_message
+from tests.fakes import fake_translation_response
 
 
 def _mock_translate_ok(monkeypatch):
-    message = fake_tool_use_message(
+    response = fake_translation_response(
         sentences=[{"original": "hi", "detected_language": "English", "translation": "నమస్తే"}],
         translation="నమస్తే",
     )
-    monkeypatch.setattr("app.translator._client.messages.create", lambda **kwargs: message)
+    monkeypatch.setattr(
+        "app.translator._client.models.generate_content", lambda **kwargs: response
+    )
 
 
 def test_31st_request_in_a_minute_is_rate_limited(client, monkeypatch):

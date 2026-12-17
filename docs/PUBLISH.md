@@ -11,7 +11,7 @@ Done when: the app passes Google's review and is live on the Play Store.
 
 Already set in `mobile/app.json`:
 
-- Package name: `com.rohithgoje.mixedtranslator` (cannot change after publishing).
+- Package name: `com.rohithgoje.mixora` (cannot change after publishing).
 - `versionCode` auto-increment: handled by `"autoIncrement": true` on the
   `production` profile in `mobile/eas.json`.
 - Target API level 36: set via the `expo-build-properties` plugin
@@ -33,7 +33,7 @@ submitting:
    "Deploy from a branch", branch `main`, folder `/ (root)` (or move the file
    under `/docs` and pick that folder -- either works, just pick one).
 3. Your policy will be live at
-   `https://{your-github-username}.github.io/{repo-name}/privacy-policy/`.
+   `https://rohithgoje21.github.io/mixora/privacy-policy/`.
    Put that exact URL into `mobile/src/constants/links.ts`
    (`PRIVACY_POLICY_URL`), replacing the placeholder, and rebuild the app so
    the in-app "Privacy policy" link (Settings tab) points at it.
@@ -51,9 +51,9 @@ full statements these answers summarize):
 |---|---|
 | Does your app collect or share user data? | No personal data collected or shared with third parties for advertising/marketing |
 | Data types collected | None of the standard categories (no name, email, location, contacts, etc.) |
-| Is data encrypted in transit? | Yes (HTTPS to your backend and to Anthropic) |
+| Is data encrypted in transit? | Yes (HTTPS to your backend and to Google's Gemini API) |
 | Can users request data deletion? | Not applicable -- no account, no server-side storage of translations. History lives only on-device and is cleared by clearing it in-app or uninstalling |
-| Third-party data processing | Translated text passes through Anthropic's Claude API solely to produce the translation; not stored by our server |
+| Third-party data processing | Translated text passes through Google's Gemini API solely to produce the translation; not stored by our server. **If you're still on the Gemini free tier** (see `backend/.env`'s `GEMINI_API_KEY`), also disclose that submitted text may be used by Google to improve their products -- check the box for "data used to improve AI/ML features" if the form offers one, since this is different from a typical paid API that doesn't train on your data |
 
 **Content rating questionnaire:** answer "No" to violence, sexual content,
 drugs, gambling, user-generated content shared publicly, etc. -- this is a
@@ -62,7 +62,10 @@ rating of "Everyone" / "PEGI 3".
 
 ## 4. Store listing draft
 
-- **App name** (max 30 chars): `Mixed Translator` (16 chars)
+- **App name** (max 30 chars): `Mixora: Mixed Translator` (24 chars) --
+  "Mixora" tells it apart from the other apps named Mixora, and putting
+  "Mixed Translator" in the title puts a high-intent search term where
+  Play Store search indexes it.
 - **Short description** (max 80 chars):
   `Translate mixed-language text, sentence by sentence, into one language.`
   (73 chars)
@@ -72,7 +75,7 @@ rating of "Everyone" / "PEGI 3".
   > Spanish, French, German, English, Japanese, Chinese, Arabic, Korean, and
   > more -- and get it all translated into the one language you choose.
   >
-  > Mixed Translator detects each sentence's language automatically, even
+  > Mixora detects each sentence's language automatically, even
   > when it's typed in English letters (like Telugu written as "nenu
   > vasthunna"), and shows you a coloured tag for every language it found.
   > Switch between the full translated text and a sentence-by-sentence view
@@ -93,7 +96,7 @@ rating of "Everyone" / "PEGI 3".
   >   favourites
   > - No account required, no ads
   >
-  > Mixed Translator is a straightforward translate-mixed-languages tool --
+  > Mixora is a straightforward translate-mixed-languages tool --
   > no clutter, just paste, pick a language, and translate.
 
   Search phrases worked in: "translate mixed languages", "Telugu

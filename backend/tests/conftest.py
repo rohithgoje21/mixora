@@ -2,8 +2,8 @@ import os
 
 # Set these before anything imports app.config, so tests never need a real
 # .env file or a real key.
-os.environ.setdefault("ANTHROPIC_API_KEY", "sk-ant-test-key-not-real")
-os.environ.setdefault("ANTHROPIC_MODEL", "claude-haiku-5-5")
+os.environ.setdefault("GEMINI_API_KEY", "test-key-not-real")
+os.environ.setdefault("GEMINI_MODEL", "gemini-3.5-flash-lite")
 
 import pytest
 from fastapi.testclient import TestClient

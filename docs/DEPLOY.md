@@ -15,11 +15,11 @@ with billing enabled.
 
 ```bash
 # 1. Variables -- edit these once, then copy/paste the rest as-is.
-RESOURCE_GROUP="mixed-translator-rg"
+RESOURCE_GROUP="mixora-rg"
 LOCATION="centralindia"              # pick the Azure region closest to you
-ACR_NAME="mixedtranslatoracr{yourname}"   # must be globally unique, lowercase, no dashes
-ENV_NAME="mixed-translator-env"
-APP_NAME="mixed-translator-backend"
+ACR_NAME="mixoraacr{yourname}"   # must be globally unique, lowercase, no dashes
+ENV_NAME="mixora-env"
+APP_NAME="mixora-backend"
 
 # 2. Resource group
 az group create --name "$RESOURCE_GROUP" --location "$LOCATION"
@@ -29,7 +29,7 @@ az acr create --resource-group "$RESOURCE_GROUP" --name "$ACR_NAME" --sku Basic
 az acr login --name "$ACR_NAME"
 
 # 4. Build and push the backend image (from the project root)
-az acr build --registry "$ACR_NAME" --image mixed-translator-backend:latest ./backend
+az acr build --registry "$ACR_NAME" --image mixora-backend:latest ./backend
 
 # 5. Container Apps environment
 az extension add --name containerapp --upgrade
@@ -42,20 +42,20 @@ az containerapp create \
   --name "$APP_NAME" \
   --resource-group "$RESOURCE_GROUP" \
   --environment "$ENV_NAME" \
-  --image "$ACR_NAME.azurecr.io/mixed-translator-backend:latest" \
+  --image "$ACR_NAME.azurecr.io/mixora-backend:latest" \
   --registry-server "$ACR_NAME.azurecr.io" \
   --target-port 8000 \
   --ingress external \
   --min-replicas 0 \
   --max-replicas 2 \
-  --secrets anthropic-api-key="{your real ANTHROPIC_API_KEY}" app-key="{make up a random string}" \
-  --env-vars ANTHROPIC_API_KEY=secretref:anthropic-api-key \
-             ANTHROPIC_MODEL=claude-haiku-5-5 \
+  --secrets gemini-api-key="{your real GEMINI_API_KEY}" app-key="{make up a random string}" \
+  --env-vars GEMINI_API_KEY=secretref:gemini-api-key \
+             GEMINI_MODEL=gemini-3.5-flash-lite \
              APP_KEY=secretref:app-key
 ```
 
 `az containerapp create` prints a URL like
-`https://mixed-translator-backend.{random}.{region}.azurecontainerapps.io` --
+`https://mixora-backend.{random}.{region}.azurecontainerapps.io` --
 that's your backend's HTTPS address. Save it; you'll need it for Part B.
 
 ### The X-App-Key header
@@ -84,10 +84,20 @@ curl -X POST https://{your-container-app-url}/translate \
 
 Deploy the backend Docker image to [Render](https://render.com) or
 [Railway](https://railway.app) instead: both build straight from
-`backend/Dockerfile`, let you set `ANTHROPIC_API_KEY` / `ANTHROPIC_MODEL` /
+`backend/Dockerfile`, let you set `GEMINI_API_KEY` / `GEMINI_MODEL` /
 `APP_KEY` as secret environment variables in their dashboard, and give you an
 HTTPS URL. Free tiers sleep when idle, so the first translation after a break
 can take 30 seconds or more.
+
+### Using the Gemini free tier in production
+
+Since `GEMINI_API_KEY` is on the free tier, Google may use submitted text to
+improve their products (see `privacy-policy/index.html`), and free-tier rate
+limits are not published as fixed numbers -- check
+[aistudio.google.com/rate-limit](https://aistudio.google.com/rate-limit)
+after creating your key. If you outgrow the free tier or want Google to not
+use your data, enable billing on the same Google Cloud project and the key
+moves to the paid tier automatically -- no code change needed.
 
 ## Part B: APK with EAS Build
 

@@ -32,6 +32,7 @@ export default function HistoryScreen() {
   const border = useThemeColor({}, 'border');
   const card = useThemeColor({}, 'card');
   const tint = useThemeColor({}, 'tint');
+  const danger = useThemeColor({}, 'danger');
 
   const [entries, setEntries] = useState<HistoryEntry[]>([]);
   const [query, setQuery] = useState('');
@@ -91,7 +92,7 @@ export default function HistoryScreen() {
   }
 
   return (
-    <SafeAreaView style={[styles.screen, { backgroundColor: background }]} edges={['bottom']}>
+    <SafeAreaView style={[styles.screen, { backgroundColor: background }]} edges={['top', 'bottom']}>
       <View style={styles.header}>
         <Text style={[styles.heading, { color: text }]}>History</Text>
         {entries.length > 0 && (
@@ -100,7 +101,7 @@ export default function HistoryScreen() {
             accessibilityRole="button"
             accessibilityLabel="Clear all history"
             style={styles.clearButton}>
-            <Text style={{ color: '#d1392f', fontWeight: '600' }}>Clear all</Text>
+            <Text style={{ color: danger, fontWeight: '600' }}>Clear all</Text>
           </Pressable>
         )}
       </View>

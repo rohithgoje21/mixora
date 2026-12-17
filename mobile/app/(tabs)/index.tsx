@@ -108,18 +108,20 @@ export default function TranslateScreen() {
     languages.find((l) => l.name === targetLanguage)?.bcp47 ?? 'en-IN';
 
   return (
-    <SafeAreaView style={[styles.screen, { backgroundColor: background }]} edges={['bottom']}>
+    <SafeAreaView style={[styles.screen, { backgroundColor: background }]} edges={['top', 'bottom']}>
+      <View style={styles.header}>
+        <Text style={[styles.heading, { color: text }]}>Mixora</Text>
+        <Text style={[styles.subheading, { color: mutedText }]}>
+          Paste text in any mix of languages and translate it all at once.
+        </Text>
+      </View>
+
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={{ flex: 1 }}>
         <ScrollView
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled">
-          <Text style={[styles.heading, { color: text }]}>Mixed Translator</Text>
-          <Text style={[styles.subheading, { color: mutedText }]}>
-            Paste text in any mix of languages and translate it all at once.
-          </Text>
-
           <View style={[styles.inputCard, { backgroundColor: card, borderColor: border }]}>
             <TextInput
               value={inputText}
@@ -163,7 +165,7 @@ export default function TranslateScreen() {
             accessibilityRole="button"
             accessibilityLabel={`Target language: ${targetLanguage}`}
             style={[styles.languageButton, { borderColor: border, backgroundColor: card }]}>
-            <Text style={[styles.languageButtonLabel, { color: text }]}>
+            <Text style={[styles.languageButtonLabel, { color: text }]} numberOfLines={1}>
               Translate into: <Text style={{ fontWeight: '700' }}>{targetLanguage}</Text>
             </Text>
             <Ionicons name="chevron-down" size={18} color={mutedText} />
@@ -233,8 +235,13 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
   },
+  header: {
+    paddingHorizontal: 20,
+    paddingTop: 12,
+  },
   content: {
     padding: 20,
+    paddingTop: 8,
     paddingBottom: 48,
   },
   heading: {
@@ -244,7 +251,6 @@ const styles = StyleSheet.create({
   subheading: {
     fontSize: 15,
     marginTop: 4,
-    marginBottom: 20,
   },
   inputCard: {
     borderWidth: StyleSheet.hairlineWidth,
@@ -291,6 +297,8 @@ const styles = StyleSheet.create({
   },
   languageButtonLabel: {
     fontSize: 15,
+    flexShrink: 1,
+    marginRight: 8,
   },
   translateButton: {
     marginTop: 16,

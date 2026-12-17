@@ -1,4 +1,4 @@
-# Mixed Translator — project decisions
+# Mixora: Mixed Translator — project decisions
 
 Android app. Users paste text that mixes several languages in one paragraph
 (for example Telugu, Hindi, Spanish, French, German, English, Japanese,
@@ -7,12 +7,12 @@ get the whole text translated into that language.
 
 ## How the app works (3 parts)
 
-The phone sends text to the backend. The backend asks Claude to translate it,
-checks the reply, and sends clean JSON back. The Anthropic API key never
+The phone sends text to the backend. The backend asks Gemini to translate it,
+checks the reply, and sends clean JSON back. The Gemini API key never
 leaves the server.
 
 ```
-mobile (Expo / React Native)  --POST /translate-->  backend (FastAPI)  --API call-->  Claude
+mobile (Expo / React Native)  --POST /translate-->  backend (FastAPI)  --API call-->  Gemini
                                <--JSON-------------                    <--JSON-------
 ```
 
@@ -20,24 +20,34 @@ mobile (Expo / React Native)  --POST /translate-->  backend (FastAPI)  --API cal
 
 - `mobile/`: React Native with Expo (latest SDK), TypeScript, Expo Router.
   Must run in Expo Go for now (no custom native modules yet).
-- `backend/`: Python 3.11+, FastAPI, Pydantic v2, the official `anthropic`
-  Python SDK. Runs in Docker.
-- The phone app NEVER holds the Anthropic API key. Only the backend has it,
+- `backend/`: Python 3.11+, FastAPI, Pydantic v2, the official `google-genai`
+  Python SDK (Gemini API, free tier). Runs in Docker.
+- The phone app NEVER holds the Gemini API key. Only the backend has it,
   read from `backend/.env`.
+- Switched from the Anthropic/Claude API to Gemini's free tier (2026-12-17)
+  because the Anthropic account had no credit balance. **Trade-off to know:**
+  Gemini's free tier lets Google use submitted text to improve their
+  products (unlike Anthropic's API, or Gemini's paid tier). Reflected
+  honestly in `privacy-policy/index.html`. Switch `GEMINI_API_KEY` to an
+  Anthropic key and restore `app/translator.py`'s tool-use version (see git
+  history before this date) if that trade-off stops being acceptable.
 
 ## How translation works
 
 - The app sends `POST /translate` with `{text, target_language}`.
-- The backend makes ONE Claude API call and returns JSON: each sentence with
+- The backend makes ONE Gemini API call and returns JSON: each sentence with
   its original text, detected language and translation, plus the full joined
   translation.
-- The model name comes from `ANTHROPIC_MODEL` in `.env` (default
-  `claude-haiku-5-5`).
+- The model name comes from `GEMINI_MODEL` in `.env` (default
+  `gemini-3.5-flash-lite`, ~2s replies on the free tier. `gemini-4-hydrogen`
+  is newer but was frequently overloaded on the free tier when tested
+  2026-12-17 -- 47-56s replies, occasional 503s -- so it is not the default).
 
 ## Release
 
-- Published on Google Play. Android package name: `com.rohithgoje.mixedtranslator`
-  (it can never change after publishing).
+- Published on Google Play. Android package name: `com.rohithgoje.mixora`
+  (app name "Mixora" on the home screen, Play Store listing title "Mixora:
+  Mixed Translator" -- the package name can never change after publishing).
 - Must target Android API level 36 or higher and request only the permissions
   it really uses.
 

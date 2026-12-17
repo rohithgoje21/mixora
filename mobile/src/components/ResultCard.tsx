@@ -25,6 +25,7 @@ export function ResultCard({ result, targetBcp47, inputText, backendUrlOverride 
   const card = useThemeColor({}, 'card');
   const border = useThemeColor({}, 'border');
   const tint = useThemeColor({}, 'tint');
+  const text = useThemeColor({}, 'text');
   const mutedText = useThemeColor({}, 'mutedText');
 
   const [view, setView] = useState<DisplayMode>('full');
@@ -98,7 +99,7 @@ export function ResultCard({ result, targetBcp47, inputText, backendUrlOverride 
 
       <View style={styles.content}>
         {view === 'full' ? (
-          <Text selectable style={[styles.fullText, rtl && styles.rtl]}>
+          <Text selectable style={[styles.fullText, { color: text }, rtl && styles.rtl]}>
             {result.translation}
           </Text>
         ) : (
@@ -156,9 +157,11 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     padding: 16,
     marginTop: 16,
+    overflow: 'hidden',
   },
   tabs: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: 8,
   },
   tab: {
@@ -188,7 +191,9 @@ const styles = StyleSheet.create({
   },
   actions: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
+    rowGap: 8,
     marginTop: 16,
     borderTopWidth: StyleSheet.hairlineWidth,
     paddingTop: 12,

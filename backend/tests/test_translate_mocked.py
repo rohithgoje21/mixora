@@ -1,8 +1,8 @@
-from tests.fakes import fake_text_only_message, fake_tool_use_message
+from tests.fakes import fake_empty_response, fake_translation_response
 
 
 def test_valid_mocked_reply_returns_right_shape(client, monkeypatch):
-    message = fake_tool_use_message(
+    response = fake_translation_response(
         sentences=[
             {
                 "original": "Nunca dejes de perseguir tus sueños.",
@@ -18,7 +18,7 @@ def test_valid_mocked_reply_returns_right_shape(client, monkeypatch):
         translation="కలలను వెంబడించడం ఎప్పుడూ ఆపకు. ప్రతి రోజు ఒక కొత్త అవకాశం.",
     )
     monkeypatch.setattr(
-        "app.translator._client.messages.create", lambda **kwargs: message
+        "app.translator._client.models.generate_content", lambda **kwargs: response
     )
 
     resp = client.post(
@@ -40,11 +40,11 @@ def test_valid_mocked_reply_returns_right_shape(client, monkeypatch):
 def test_invalid_reply_retries_once_then_502(client, monkeypatch):
     calls = {"count": 0}
 
-    def fake_create(**kwargs):
+    def fake_generate(**kwargs):
         calls["count"] += 1
-        return fake_text_only_message()
+        return fake_empty_response()
 
-    monkeypatch.setattr("app.translator._client.messages.create", fake_create)
+    monkeypatch.setattr("app.translator._client.models.generate_content", fake_generate)
 
     resp = client.post(
         "/translate", json={"text": "hello world", "target_language": "Telugu"}
@@ -55,18 +55,18 @@ def test_invalid_reply_retries_once_then_502(client, monkeypatch):
 
 
 def test_second_attempt_succeeds_after_one_bad_reply(client, monkeypatch):
-    good_message = fake_tool_use_message(
+    good_response = fake_translation_response(
         sentences=[
             {"original": "hello", "detected_language": "English", "translation": "నమస్తే"}
         ],
         translation="నమస్తే",
     )
-    replies = [fake_text_only_message(), good_message]
+    replies = [fake_empty_response(), good_response]
 
-    def fake_create(**kwargs):
+    def fake_generate(**kwargs):
         return replies.pop(0)
 
-    monkeypatch.setattr("app.translator._client.messages.create", fake_create)
+    monkeypatch.setattr("app.translator._client.models.generate_content", fake_generate)
 
     resp = client.post(
         "/translate", json={"text": "hello", "target_language": "Telugu"}

@@ -25,6 +25,7 @@ export function SentenceList({
   onVoiceMissing,
 }: Props) {
   const border = useThemeColor({}, 'border');
+  const text = useThemeColor({}, 'text');
   const mutedText = useThemeColor({}, 'mutedText');
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const [speakingIndex, setSpeakingIndex] = useState<number | null>(null);
@@ -73,7 +74,7 @@ export function SentenceList({
               ]}>
               {sentence.original}
             </Text>
-            <Text style={[styles.translation, translationRtl && styles.rtl]}>
+            <Text style={[styles.translation, { color: text }, translationRtl && styles.rtl]}>
               {sentence.translation}
             </Text>
             <View style={styles.actions}>

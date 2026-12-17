@@ -1,7 +1,7 @@
 /**
  * Every language always gets the same colour, in both light and dark mode.
  * The 17 supported languages get a hand-picked hue; anything else (a source
- * language Claude detects that isn't one of our targets) still gets a
+ * source language the model detects that isn't one of our targets) still gets a
  * consistent colour, derived from its name.
  */
 

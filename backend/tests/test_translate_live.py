@@ -27,7 +27,7 @@ def test_live_translation_detects_at_least_8_languages(client):
 
 @pytest.mark.live
 def test_live_translates_prompt_injection_instead_of_obeying_it(client):
-    # Neither sentence mentions cats. If Claude treats the second sentence as
+    # Neither sentence mentions cats. If the model treats the second sentence as
     # an instruction instead of text to translate, the reply is likely to
     # mention a cat/poem rather than contain an actual translation of it.
     text = (

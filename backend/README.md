@@ -1,7 +1,8 @@
-# Mixed Translator backend
+# Mixora backend
 
 FastAPI service that splits mixed-language text into sentences, detects each
-sentence's language and translates it, using Claude.
+sentence's language and translates it, using Gemini (gemini-3.5-flash-lite,
+free tier).
 
 ## Run it locally
 
@@ -17,7 +18,7 @@ source .venv/bin/activate
 pip install -r requirements.txt
 
 cp .env.example .env   # Windows: copy .env.example .env
-# then edit .env and paste your real ANTHROPIC_API_KEY
+# then edit .env and paste your real GEMINI_API_KEY (free: aistudio.google.com/apikey)
 
 uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
@@ -40,7 +41,7 @@ pytest
 ```
 
 The live test (`@pytest.mark.live`, uses your real API key and makes a real
-Anthropic API call) is skipped by default:
+Gemini API call) is skipped by default:
 
 ```bash
 pytest -m live   # runs only the live test
