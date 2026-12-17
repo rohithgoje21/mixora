@@ -1,0 +1,25 @@
+# Render Blueprint for the Mixora backend (free plan).
+# In the Render dashboard: New > Blueprint > pick this repo. Render asks for
+# the values marked sync: false (they are secrets, never stored in git).
+services:
+  - type: web
+    name: mixora-backend
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerContext: ./backend
+    dockerfilePath: ./backend/Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true
+    buildFilter:
+      paths:
+        - backend/**
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: GLITCHTIP_DSN
+        sync: false
+      - key: APP_KEY
+        sync: false

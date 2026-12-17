@@ -80,14 +80,35 @@ curl -X POST https://{your-container-app-url}/translate \
   -d '{"text": "Hola, ¿cómo estás?", "target_language": "English"}'
 ```
 
-### No Azure subscription?
+### Free option: Render (recommended, no card needed)
 
-Deploy the backend Docker image to [Render](https://render.com) or
-[Railway](https://railway.app) instead: both build straight from
-`backend/Dockerfile`, let you set `GEMINI_API_KEY` / `GEMINI_MODEL` /
-`APP_KEY` as secret environment variables in their dashboard, and give you an
-HTTPS URL. Free tiers sleep when idle, so the first translation after a break
-can take 30 seconds or more.
+`render.yaml` at the repo root is a Render Blueprint for the backend on
+Render's **free** plan.
+
+1. Sign in at [render.com](https://render.com) with your GitHub account.
+2. **New > Blueprint**, then pick the `mixora` repo. Render reads
+   `render.yaml`.
+3. When asked, paste the secret values:
+   - `GEMINI_API_KEY` (required)
+   - `GLITCHTIP_DSN` (optional)
+   - `APP_KEY` (optional; leave blank for now)
+4. Deploy. You get an HTTPS URL like
+   `https://mixora-backend.onrender.com`. Check that
+   `https://<url>/health` returns `{"status":"ok"}`.
+5. Put that URL in `EXPO_PUBLIC_API_URL` for the `preview` and
+   `production` profiles in `mobile/eas.json`.
+
+Every push to `main` that changes `backend/` redeploys it automatically.
+
+What the free plan means, as of December 2026:
+- 512 MB RAM and 0.1 CPU.
+- It sleeps after 15 minutes with no requests. The first translation after
+  that takes about 20-60 s while it wakes up. The app's 65 s request timeout
+  covers this.
+- 750 instance hours a month, enough for one service running all month.
+- 5 GB of outbound bandwidth a month.
+- This fits text translation easily. It is too small for heavy self-hosted
+  ML models (see Prompt 13 in CLAUDE.md).
 
 ### Using the Gemini free tier in production
 
