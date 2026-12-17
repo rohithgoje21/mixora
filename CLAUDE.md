@@ -128,7 +128,7 @@ Use this paragraph to test every step. It has 10 languages.
 |---|------|----------|------------------|--------|
 | 0 | Dev build + updated CLAUDE.md | Setup | Yes | done |
 | 1 | Crash reporting (GlitchTip) | Setup | Yes | done |
-| 2 | Translate from any app (text selection) | Must-have | Yes | not started |
+| 2 | Translate from any app (text selection) | Must-have | Yes | done |
 | 3 | Share into Mixora | Must-have | Yes | not started |
 | 4 | Camera and photo translation (Tesseract) | Must-have | Yes | not started |
 | 5 | Voice input (Android recognizer + Whisper) | Must-have | Yes | not started |
@@ -159,3 +159,33 @@ packages) that broke both local `npm install` and EAS's `npm ci`; and
 `expo-build-properties`'s `compileSdkVersion`/`targetSdkVersion` had to go
 from 36 to 37, since SDK 58.x native modules (added by `expo-dev-client`
 and `@sentry/react-native`) require compileSdk 37+.
+
+### How "Translate with Mixora" (Prompt 2) works
+
+- A local Expo module, `mobile/modules/process-text-action` (our own code,
+  MIT), is used because the only existing library
+  (react-native-process-text-intent) is abandoned and can't do
+  replace-in-place.
+- Its config plugin (`app.plugin.js`) generates a **separate**
+  `ProcessTextActivity` at prebuild time, with a translucent theme,
+  `launchMode=standard` and `taskAffinity=""`. The plugin also adds the
+  `PROCESS_TEXT` intent filter to that activity, labelled "Translate with
+  Mixora".
+  - It must stay separate from MainActivity. MainActivity is singleTask,
+    so it can't show as a sheet over the calling app or return a result.
+  - It must not set `screenOrientation`, because translucent activities
+    crash on Android 8.0 when one is set.
+  - It uses a plain `DefaultReactActivityDelegate`, not expo's wrapper.
+    The wrapper would make expo-dev-launcher treat it as the launcher
+    activity.
+- The activity passes `{ text, readOnly }` as launch options to the root
+  component `MixoraProcessText`. That component is registered in
+  `mobile/index.ts`, which is now the app entry instead of
+  `expo-router/entry`, and it renders
+  `src/processText/ProcessTextSheet.tsx`.
+- The native functions `replaceText(text)` and `closeProcessText()` set the
+  activity result and finish it.
+- "Open in Mixora" opens `mixora:///?text=...&target=...`. The Translate
+  tab reads those params and translates straight away.
+- Shared logic (daily limit, translate, usage, history) lives in
+  `src/translation/translateAndSave.ts`.

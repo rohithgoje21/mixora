@@ -1,5 +1,5 @@
 import * as Clipboard from 'expo-clipboard';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -12,19 +12,17 @@ import {
   View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { ApiError, getLanguages, translate } from '@/src/api/client';
+import { getLanguages } from '@/src/api/client';
 import type { Language, TranslateResult } from '@/src/api/types';
 import { LanguagePickerModal } from '@/src/components/LanguagePickerModal';
 import { ResultCard } from '@/src/components/ResultCard';
 import { useThemeColor } from '@/src/components/Themed';
-import { addHistoryEntry } from '@/src/storage/history';
 import { getSettings } from '@/src/storage/settings';
-import { DAILY_LIMIT, hasReachedDailyLimit, recordTranslation } from '@/src/storage/usage';
-
-const MAX_LENGTH = 5000;
+import { DAILY_LIMIT } from '@/src/storage/usage';
+import { MAX_INPUT_LENGTH, translateAndSave } from '@/src/translation/translateAndSave';
 
 type Status = 'idle' | 'loading' | 'success' | 'error' | 'limit-reached';
 
@@ -37,9 +35,14 @@ export default function TranslateScreen() {
   const tint = useThemeColor({}, 'tint');
   const danger = useThemeColor({}, 'danger');
 
+  // Set by "Open in Mixora" from the text-selection sheet.
+  const params = useLocalSearchParams<{ text?: string; target?: string }>();
+
   const [inputText, setInputText] = useState('');
   const [targetLanguage, setTargetLanguage] = useState('English');
-  const [hasAppliedDefaultLanguage, setHasAppliedDefaultLanguage] = useState(false);
+  // A ref, not state: an in-flight refresh() must see it flip immediately
+  // when a link has already chosen the target language.
+  const defaultLanguageApplied = useRef(false);
   const [languages, setLanguages] = useState<Language[]>([]);
   const [backendUrlOverride, setBackendUrlOverride] = useState<string | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -53,9 +56,9 @@ export default function TranslateScreen() {
   const refresh = useCallback(async () => {
     const settings = await getSettings();
     setBackendUrlOverride(settings.backendUrlOverride);
-    if (!hasAppliedDefaultLanguage) {
+    if (!defaultLanguageApplied.current) {
+      defaultLanguageApplied.current = true;
       setTargetLanguage(settings.defaultLanguage);
-      setHasAppliedDefaultLanguage(true);
     }
     try {
       const list = await getLanguages(settings.backendUrlOverride);
@@ -63,7 +66,7 @@ export default function TranslateScreen() {
     } catch {
       // The Translate button will surface the same connection error when pressed.
     }
-  }, [hasAppliedDefaultLanguage]);
+  }, []);
 
   useFocusEffect(
     useCallback(() => {
@@ -71,9 +74,23 @@ export default function TranslateScreen() {
     }, [refresh])
   );
 
+  useEffect(() => {
+    if (!params.text) return;
+    const incomingText = params.text.slice(0, MAX_INPUT_LENGTH);
+    const incomingTarget = params.target;
+    // Consume the params so the same link can be opened again later.
+    router.setParams({ text: undefined, target: undefined });
+    setInputText(incomingText);
+    if (incomingTarget) {
+      defaultLanguageApplied.current = true;
+      setTargetLanguage(incomingTarget);
+    }
+    runTranslation(incomingText, incomingTarget ?? targetLanguage);
+  }, [params.text, params.target]);
+
   async function handlePaste() {
     const clipboardText = await Clipboard.getStringAsync();
-    if (clipboardText) setInputText(clipboardText.slice(0, MAX_LENGTH));
+    if (clipboardText) setInputText(clipboardText.slice(0, MAX_INPUT_LENGTH));
   }
 
   function handleClear() {
@@ -82,26 +99,28 @@ export default function TranslateScreen() {
     setStatus('idle');
   }
 
-  async function handleTranslate() {
-    if (!inputText.trim()) return;
+  function handleTranslate() {
+    if (inputText.trim()) runTranslation(inputText, targetLanguage);
+  }
 
-    if (await hasReachedDailyLimit()) {
-      setStatus('limit-reached');
-      return;
-    }
-
+  async function runTranslation(textToTranslate: string, language: string) {
     setStatus('loading');
     setErrorMessage(null);
-    try {
-      const response = await translate(inputText, targetLanguage, backendUrlOverride);
-      setResult(response);
-      setStatus('success');
-      await recordTranslation();
-      await addHistoryEntry({ inputText, targetLanguage, targetBcp47, result: response });
-    } catch (err) {
-      setErrorMessage(err instanceof ApiError ? err.message : 'Something went wrong.');
-      setStatus('error');
-    }
+    // Read fresh: when a link opens the app cold, refresh() may not have
+    // loaded the backend URL or the language list yet.
+    const settings = await getSettings();
+    const list = languages.length
+      ? languages
+      : await getLanguages(settings.backendUrlOverride).catch(() => []);
+    const outcome = await translateAndSave({
+      text: textToTranslate,
+      targetLanguage: language,
+      targetBcp47: list.find((l) => l.name === language)?.bcp47 ?? 'en-IN',
+      backendUrlOverride: settings.backendUrlOverride,
+    });
+    if (outcome.status === 'success') setResult(outcome.result);
+    if (outcome.status === 'error') setErrorMessage(outcome.message);
+    setStatus(outcome.status);
   }
 
   const targetBcp47 =
@@ -125,7 +144,7 @@ export default function TranslateScreen() {
           <View style={[styles.inputCard, { backgroundColor: card, borderColor: border }]}>
             <TextInput
               value={inputText}
-              onChangeText={(value) => setInputText(value.slice(0, MAX_LENGTH))}
+              onChangeText={(value) => setInputText(value.slice(0, MAX_INPUT_LENGTH))}
               placeholder="Paste or type mixed-language text here..."
               placeholderTextColor={mutedText}
               style={[styles.input, { color: text }]}
@@ -135,7 +154,7 @@ export default function TranslateScreen() {
             />
             <View style={styles.inputFooter}>
               <Text style={[styles.counter, { color: mutedText }]}>
-                {inputText.length} / {MAX_LENGTH}
+                {inputText.length} / {MAX_INPUT_LENGTH}
               </Text>
               <View style={styles.inputButtons}>
                 <Pressable

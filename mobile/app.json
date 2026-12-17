@@ -37,7 +37,8 @@
         }
       ],
       "expo-font",
-      "@sentry/react-native"
+      "@sentry/react-native",
+      "./modules/process-text-action/app.plugin.js"
     ],
     "experiments": {
       "typedRoutes": true

@@ -1,0 +1,25 @@
+import { NativeModule, requireNativeModule } from 'expo';
+
+/** Initial props Android passes to the "Translate with Mixora" sheet. */
+export type ProcessTextProps = {
+  text: string;
+  /** False when the user selected text they were editing (e.g. typing a message). */
+  readOnly: boolean;
+};
+
+declare class NativeProcessTextAction extends NativeModule {
+  replaceText(text: string): boolean;
+  closeProcessText(): boolean;
+}
+
+const ProcessTextAction = requireNativeModule<NativeProcessTextAction>('ProcessTextAction');
+
+/** Replaces the selection in the other app with `text` and closes the sheet. */
+export function replaceText(text: string): boolean {
+  return ProcessTextAction.replaceText(text);
+}
+
+/** Closes the sheet without changing anything in the other app. */
+export function closeProcessText(): boolean {
+  return ProcessTextAction.closeProcessText();
+}

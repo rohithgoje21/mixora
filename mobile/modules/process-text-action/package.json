@@ -1,0 +1,8 @@
+{
+  "name": "process-text-action",
+  "version": "1.0.0",
+  "description": "Handle Android's PROCESS_TEXT intent (\"Translate with Mixora\" in the text-selection menu)",
+  "main": "index.ts",
+  "license": "MIT",
+  "author": "Rohith Goje <rohith.goje@nxzen.com>"
+}
