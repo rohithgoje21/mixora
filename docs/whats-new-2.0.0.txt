@@ -1,0 +1,11 @@
+Mixora 2.0
+- Translate from any app: select text, tap "Translate with Mixora"
+- Share text or photos into Mixora
+- Read text from photos (signboards, menus, Telugu, Hindi, Tamil and more)
+- Speak instead of typing
+- 30 languages, including all 22 Indian languages
+- Show translations in English letters
+- Choose a tone, see other ways to say it, and word-by-word meanings
+- Translate into up to 3 languages at once
+- Translate PDF, Word and text files
+- Conversation mode for two people

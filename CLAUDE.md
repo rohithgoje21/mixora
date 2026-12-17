@@ -49,10 +49,15 @@ mobile (Expo / React Native)  --POST /translate-->  backend (FastAPI)  --API cal
 
 ## Release
 
-- Published on Google Play. Android package name: `com.rohithgoje.mixora`
-  (app name "Mixora" on the home screen, Play Store listing title "Mixora:
-  Mixed Translator" -- the package name can never change after publishing).
-- Must target Android API level 36 or higher and request only the permissions
+- Released as APKs on GitHub Releases (see "Distribution" below and
+  `docs/RELEASE_V2.md`). Android package name: `com.rohithgoje.mixora`
+  (app name "Mixora" on the home screen, listing title "Mixora: Mixed
+  Translator" -- the package name can never change once people install it).
+- Two release APKs per version: `production-arm64` (almost all phones) and
+  `production-armv7` (old 32-bit phones), so each download stays small.
+- Play Integrity is skipped: it only works for apps installed from Google
+  Play. The backend's APP_KEY plus the daily limit are the abuse guard.
+- Must target a current Android API level and request only the permissions
   it really uses.
 
 ## Version 1 features (only these for now)
@@ -84,13 +89,25 @@ mobile (Expo / React Native)  --POST /translate-->  backend (FastAPI)  --API cal
   `backend/.env` chooses between the current free AI provider (Gemini) and
   a self-hosted open-source engine (IndicTrans2 + Opus-MT, added later).
 - New permissions (camera, microphone, file access) must be reflected in
-  the privacy policy and the Play Store Data safety form before release.
+  the privacy policy before release.
+- **Hosting:** the backend runs on Render's free plan (`render.yaml`). It
+  has 512 MB of RAM and 0.1 CPU, and sleeps after 15 minutes idle. Anything
+  heavier (Whisper "small", IndicTrans2) won't fit, so decide those steps
+  with this limit in mind.
+- **Distribution:** the app is distributed free as an APK on **GitHub
+  Releases** (github.com/rohithgoje21/mixora/releases), not on Google Play.
+  The user chose to avoid Play's $25 fee. Users enable "install unknown
+  apps"; Obtainium can give them automatic updates. Watch Google's
+  developer-verification rules for sideloaded apps, expected in India in
+  2027.
 
-## Supported target languages (17)
+## Supported target languages (30)
 
-English, Telugu, Hindi, Tamil, Kannada, Malayalam, Marathi, Bengali,
-Gujarati, Urdu, Spanish, French, German, Japanese, Chinese (Simplified),
-Korean, Arabic.
+Indian (22 scheduled languages): Assamese, Bengali, Bodo*, Dogri*, Gujarati,
+Hindi, Kannada, Kashmiri*, Konkani*, Maithili*, Malayalam, Manipuri*,
+Marathi, Nepali, Odia, Punjabi, Sanskrit, Santali*, Sindhi*, Tamil, Telugu,
+Urdu. Other: English, Spanish, French, German, Japanese, Chinese
+(Simplified), Korean, Arabic. (* = shown as "Beta" in the picker.)
 
 ## Test text
 
@@ -106,6 +123,9 @@ Use this paragraph to test every step. It has 10 languages.
 - Comments only where logic isn't obvious.
 - No secrets in code — secrets live in `.env` files, never committed.
 - Ask before adding a new library.
+- Before calling app work done: `npx tsc --noEmit` and `npx expo lint`
+  (0 errors, 0 warnings) in `mobile/`, and `pytest -q -k "not live"` in
+  `backend/`.
 
 ## Version 1 build plan (for picking up where we left off)
 
@@ -129,18 +149,18 @@ Use this paragraph to test every step. It has 10 languages.
 | 0 | Dev build + updated CLAUDE.md | Setup | Yes | done |
 | 1 | Crash reporting (GlitchTip) | Setup | Yes | done |
 | 2 | Translate from any app (text selection) | Must-have | Yes | done |
-| 3 | Share into Mixora | Must-have | Yes | not started |
-| 4 | Camera and photo translation (Tesseract) | Must-have | Yes | not started |
-| 5 | Voice input (Android recognizer + Whisper) | Must-have | Yes | not started |
-| 6 | More Indian languages (17 -> 30) | Must-have | No | not started |
-| 7 | Translation in English letters (romanization) | Must-have | No | not started |
-| 8 | Tone choice and alternative translations | Must-have | No | not started |
-| 9 | Word-by-word meanings | Nice-to-have | No | not started |
-| 10 | Several target languages at once | Nice-to-have | No | not started |
-| 11 | Document translation (PDF/DOCX/TXT) | Nice-to-have | No | not started |
-| 12 | Conversation mode | Nice-to-have | Yes | not started |
-| 13 | Self-hosted open-source engine + Play Integrity | Release | Yes | not started |
-| 14 | Release Version 2 on Google Play | Release | Yes | not started |
+| 3 | Share into Mixora | Must-have | Yes | built; device test pending |
+| 4 | Camera and photo translation (Tesseract) | Must-have | Yes | built; device test pending |
+| 5 | Voice input (Android recognizer + Whisper) | Must-have | Yes | built; device test pending (Whisper off on Render free) |
+| 6 | More Indian languages (17 -> 30) | Must-have | No | built; device test pending |
+| 7 | Translation in English letters (romanization) | Must-have | No | built; device test pending |
+| 8 | Tone choice and alternative translations | Must-have | No | built; device test pending |
+| 9 | Word-by-word meanings | Nice-to-have | No | built; device test pending |
+| 10 | Several target languages at once | Nice-to-have | No | built; device test pending |
+| 11 | Document translation (PDF/DOCX/TXT) | Nice-to-have | No | built; device test pending |
+| 12 | Conversation mode | Nice-to-have | Yes | built; device test pending |
+| 13 | Self-hosted open-source engine (Play Integrity skipped: not on Play) | Release | Yes | in progress |
+| 14 | Release Version 2 (GitHub Releases, not Google Play) | Release | Yes | prepared (`docs/RELEASE_V2.md`); not released |
 
 Update the Status column as each step finishes.
 
@@ -189,3 +209,47 @@ and `@sentry/react-native`) require compileSdk 37+.
   tab reads those params and translates straight away.
 - Shared logic (daily limit, translate, usage, history) lives in
   `src/translation/translateAndSave.ts`.
+
+### Version 2 architecture in one place
+
+- `docs/API_V2.md` is the backend contract; `mobile/src/api/` mirrors it.
+- **Backend:**
+  - `backend/app/engines/` (Gemini or open-source, chosen by
+    `TRANSLATION_ENGINE`)
+  - `romanize/` (own readable-ASCII converters)
+  - `media/` (Tesseract OCR, Whisper)
+  - `documents/`, `services/` (alternatives, words), `routes/`
+  - `/capabilities` tells the app what this server supports, and the app
+    hides the rest.
+- **App:**
+  - Translate tab (tools row, tone, multi-target tabs)
+  - `app/photo.tsx`, `app/document.tsx`, `app/conversation.tsx`
+  - `src/voice/` (Quick = Android recognizer via expo-speech-recognition;
+    Mixed = expo-audio recording sent to `/transcribe`)
+  - `src/components/` (ResultCard with English letters, AlternativesSheet,
+    WordsSheet)
+- **Daily limit:** each target language counts as one translation, and a
+  document counts as one.
+- **Permissions:** CAMERA and RECORD_AUDIO only (plus INTERNET,
+  MODIFY_AUDIO_SETTINGS, VIBRATE). Storage, overlay and background-audio
+  permissions are blocked in `app.json`.
+
+### How "Share into Mixora" (Prompt 3) works
+
+- It uses `expo-share-intent` 9.x (MIT, built for SDK 58).
+  - Configured in `app.json` with `androidIntentFilters: ["text/plain",
+    "image/*"]`, which puts the SEND filters on MainActivity.
+  - Also configured with `disableIOS: true`, because we are Android-only
+    and don't want its iOS share extension.
+- `src/share/ShareIntentHandler.tsx` is mounted in the root layout and
+  handles both cases.
+  - **Text:** it passes the text to `src/share/incomingText.ts` and moves to
+    the Translate tab. The Translate screen subscribes and translates into
+    the default target language.
+  - **Image:** it opens the Photo translation screen (`app/photo.tsx`)
+    with the shared image.
+- "Open in Mixora" from the text-selection sheet goes through the same
+  `incomingText` hand-off. Text is passed in memory, not as route params,
+  so long messages and line breaks arrive intact.
+- The backend prompt tells the model to keep line breaks, URLs and emojis
+  as they are.
