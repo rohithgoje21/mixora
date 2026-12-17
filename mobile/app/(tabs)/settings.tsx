@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import {
   ActivityIndicator,
+  Alert,
   Linking,
   Pressable,
   ScrollView,
@@ -22,6 +23,7 @@ import { PRIVACY_POLICY_URL } from '@/src/constants/links';
 import { useThemePreference } from '@/src/hooks/ThemePreferenceContext';
 import { getSettings, updateSettings } from '@/src/storage/settings';
 import type { ThemePreference } from '@/src/storage/types';
+import { sendTestError } from '@/src/utils/crashReporting';
 
 const THEME_OPTIONS: { label: string; value: ThemePreference }[] = [
   { label: 'System', value: 'system' },
@@ -164,6 +166,20 @@ export default function SettingsScreen() {
             <Text style={{ color: tint, fontWeight: '600' }}>Privacy policy</Text>
           </Pressable>
         </Section>
+
+        {__DEV__ && (
+          <Section title="Developer" mutedColor={mutedText}>
+            <Pressable
+              onPress={() => {
+                sendTestError();
+                Alert.alert('Sent', 'A test error was sent to crash reporting.');
+              }}
+              accessibilityRole="button"
+              style={[styles.testButton, { borderColor: border }]}>
+              <Text style={{ color: tint, fontWeight: '700' }}>Send test error</Text>
+            </Pressable>
+          </Section>
+        )}
       </ScrollView>
 
       <LanguagePickerModal

@@ -56,3 +56,17 @@ docker compose up --build
 
 This reads `backend/.env` for the API key and serves the API on
 http://localhost:8000.
+
+## Crash reporting (optional)
+
+Unhandled exceptions and failed translation calls can be reported to
+[GlitchTip](https://glitchtip.com) (free, open source, Sentry-SDK
+compatible). Sign up, create a project, and paste its DSN into `.env`:
+
+```
+GLITCHTIP_DSN=https://xxxx@app.glitchtip.com/xxxx
+```
+
+Leave it blank to disable reporting entirely -- the server runs normally
+with no account needed. The user's text, translations and request bodies
+are never sent; see `app/observability.py`.

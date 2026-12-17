@@ -11,6 +11,7 @@ class Settings(BaseSettings):
     # GEMINI_MODEL in .env if you want, but it is not the default for now.
     gemini_model: str = "gemini-3.5-flash-lite"
     app_key: str = ""  # optional X-App-Key header check, set for deployed builds
+    glitchtip_dsn: str = ""  # crash reporting; blank = reporting stays off
 
 
 settings = Settings()

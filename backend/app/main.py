@@ -1,5 +1,6 @@
 import logging
 
+import sentry_sdk
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 
@@ -11,11 +12,15 @@ from app.models import (
     TranslateRequest,
     TranslateResponse,
 )
+from app.observability import init_observability
 from app.security import rate_limit, require_app_key
 from app.translator import TranslationFailed, TranslationTimedOut, translate
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("mixed-translator")
+
+# Must run before the FastAPI app is created so Sentry's integrations attach.
+init_observability()
 
 app = FastAPI(title="Mixed Translator API")
 
@@ -27,6 +32,7 @@ app = FastAPI(title="Mixed Translator API")
 async def unhandled_exception_handler(request: Request, exc: Exception):
     # Never leak a stack trace or the API key to the client.
     logger.exception("unhandled error on %s", request.url.path)
+    sentry_sdk.capture_exception(exc)
     return JSONResponse(status_code=500, content={"detail": "Internal server error"})
 
 
@@ -56,11 +62,13 @@ def translate_text(body: TranslateRequest) -> TranslateResponse:
 
     try:
         return translate(body.text, body.target_language)
-    except TranslationTimedOut:
+    except TranslationTimedOut as exc:
         logger.error("translation timed out")
+        sentry_sdk.capture_exception(exc)
         raise HTTPException(status_code=504, detail="Translation timed out, please try again")
     except TranslationFailed as exc:
         logger.error("translation failed: %s", exc)
+        sentry_sdk.capture_exception(exc)
         raise HTTPException(status_code=502, detail="Translation service could not process this text")
 
 

@@ -4,6 +4,17 @@
     "appVersionSource": "remote"
   },
   "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "http://localhost:8000",
+        "EXPO_PUBLIC_GLITCHTIP_DSN": "https://5d8b55b88c9d4916b4a0d7099334f00c@app.glitchtip.com/30763"
+      }
+    },
     "preview": {
       "distribution": "internal",
       "android": {
@@ -11,7 +22,8 @@
       },
       "env": {
         "EXPO_PUBLIC_API_URL": "{https://your-backend-url}",
-        "EXPO_PUBLIC_APP_KEY": "{the same value as the backend's APP_KEY secret}"
+        "EXPO_PUBLIC_APP_KEY": "{the same value as the backend's APP_KEY secret}",
+        "EXPO_PUBLIC_GLITCHTIP_DSN": "https://5d8b55b88c9d4916b4a0d7099334f00c@app.glitchtip.com/30763"
       }
     },
     "production": {
@@ -21,7 +33,8 @@
       },
       "env": {
         "EXPO_PUBLIC_API_URL": "{https://your-backend-url}",
-        "EXPO_PUBLIC_APP_KEY": "{the same value as the backend's APP_KEY secret}"
+        "EXPO_PUBLIC_APP_KEY": "{the same value as the backend's APP_KEY secret}",
+        "EXPO_PUBLIC_GLITCHTIP_DSN": "https://5d8b55b88c9d4916b4a0d7099334f00c@app.glitchtip.com/30763"
       }
     }
   },

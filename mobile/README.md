@@ -1,7 +1,9 @@
 # Mixora mobile app
 
-Expo (React Native) app with TypeScript and Expo Router. Runs in Expo Go --
-no custom native modules.
+Expo (React Native) app with TypeScript and Expo Router. Version 1 ran in
+Expo Go; from Version 2 on it runs as an **EAS development build** instead,
+since native modules (text-selection, share intent, camera, voice, Play
+Integrity) can't load in Expo Go.
 
 ## Run it
 
@@ -29,11 +31,51 @@ Finding your laptop's Wi-Fi IP address:
 Your phone and laptop must be on the same Wi-Fi network, and the backend
 (Prompt 1/2) must be running and reachable at that address and port.
 
+### Version 1 (Expo Go)
+
 ```bash
 npx expo start
 ```
 
 Scan the QR code with the Expo Go app on your Android phone.
+
+### Version 2 on (development build)
+
+One-time setup, then reused for every later step unless a step adds a new
+native module (Claude will say so when that happens):
+
+```bash
+npx eas-cli login                                  # your own Expo account
+eas build -p android --profile development         # builds in the cloud, ~10-20 min
+```
+
+When the build finishes, the terminal prints a link (and a QR code) to
+download the APK -- open that link on your phone and install it (allow
+"install from unknown sources" if Android asks). Then, every time you want
+to run the app:
+
+```bash
+npx expo start --dev-client
+```
+
+Open the installed development build app on your phone -- it connects to
+this Metro server the same way Expo Go used to.
+
+## Crash reporting (optional)
+
+Unhandled errors and crashes can be reported to
+[GlitchTip](https://glitchtip.com) (free, open source, Sentry-SDK
+compatible). Sign up, create a project (platform: React Native), and paste
+its DSN into `.env`:
+
+```
+EXPO_PUBLIC_GLITCHTIP_DSN=https://xxxx@app.glitchtip.com/xxxx
+```
+
+Leave it blank to disable reporting entirely -- the app runs normally with
+no account needed. The user's typed text and translations are never sent;
+see `src/utils/crashReporting.ts`. In a development build, Settings has a
+"Send test error" button to verify the DSN is wired up correctly.
 
 ## Project layout
 
