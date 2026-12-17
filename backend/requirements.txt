@@ -5,6 +5,8 @@ pydantic-settings>=2.6,<3.0
 google-genai>=1.0
 python-dotenv>=1.0,<2.0
 sentry-sdk[fastapi]>=2.0,<3.0
+# Calls the self-hosted engine service (TRANSLATION_ENGINE=opensource)
+httpx>=0.27,<1.0
 # Uploads (multipart/form-data)
 python-multipart>=0.0.9,<1.0
 # Photos: Tesseract OCR + image clean-up

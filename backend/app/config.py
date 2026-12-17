@@ -14,8 +14,14 @@ class Settings(BaseSettings):
     glitchtip_dsn: str = ""  # crash reporting; blank = reporting stays off
 
     # "gemini" (free AI provider) or "opensource" (self-hosted IndicTrans2 +
-    # Opus-MT; not installed yet, so every call answers 503 for now).
+    # Opus-MT engine service in engine/, see docs/SELF_HOSTING.md).
     translation_engine: str = "gemini"
+    # Where the open-source engine service listens (docker compose name).
+    engine_url: str = "http://engine:8001"
+    engine_timeout_seconds: float = 60.0
+    # POST /compare runs both engines side by side. Off (404) by default:
+    # it doubles the cost of every call and is only meant for evaluation.
+    enable_compare: bool = False
 
     # Voice transcription with faster-whisper. Off by default: the "small"
     # model needs ~500 MB RAM, more than Render's free plan has.

@@ -21,6 +21,9 @@ from app.models.files import (
 )
 from app.models.translate import (
     MAX_TARGETS,
+    CompareRequest,
+    CompareResponse,
+    EngineResult,
     MultiTranslateResponse,
     ReportRequest,
     RomanizeRequest,
@@ -36,8 +39,11 @@ __all__ = [
     "AlternativesRequest",
     "AlternativesResponse",
     "Capabilities",
+    "CompareRequest",
+    "CompareResponse",
     "DocxParagraph",
     "DocxRequest",
+    "EngineResult",
     "ExtractedDocument",
     "HealthResponse",
     "ImageTextResponse",

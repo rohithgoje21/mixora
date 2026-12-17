@@ -37,7 +37,7 @@ _fanout = concurrent.futures.ThreadPoolExecutor(max_workers=6)
 
 class Engine(ABC):
     name: str
-    # Keys: tone, alternatives, alternative_notes, word_details.
+    # Keys: tone, alternatives, alternative_notes, word_details, romanize.
     capabilities: dict[str, bool]
 
     @abstractmethod

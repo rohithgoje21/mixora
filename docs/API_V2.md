@@ -58,7 +58,8 @@ What this server and engine support. The app hides anything that is
   its model loaded.
 - `ocr` is true only if the `tesseract` binary is found.
 - For the open-source engine: `tone`, `alternative_notes` and
-  `word_details` are false.
+  `word_details` are false; `alternatives` and `romanize` are true
+  (alternatives are the model's other beam-search results).
 
 ## POST /translate
 
@@ -228,3 +229,26 @@ between chunks.
   built with python-docx.
 - The document has a title, then for each paragraph the original in grey
   and the translation in normal text.
+
+## POST /compare
+
+Only when the server sets `ENABLE_COMPARE=true`; otherwise 404. Runs the
+same text through both engines (Gemini and the self-hosted open-source
+engine) in parallel, for evaluation. Not used by the app.
+
+```json
+{"text": "...", "target_language": "Telugu", "tone": "natural",
+ "romanize": false}
+```
+
+```json
+{"target_language": "Telugu",
+ "results": [
+   {"engine": "gemini", "result": <single-target response>,
+    "error": null, "seconds": 2.1},
+   {"engine": "opensource", "result": null,
+    "error": "This language pair is not installed ...", "seconds": 0.1}]}
+```
+
+- One engine failing does not fail the request: its `result` is null and
+  `error` holds the friendly message.

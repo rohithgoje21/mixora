@@ -71,10 +71,3 @@ def test_capabilities_for_opensource_engine(client, monkeypatch):
     assert body["alternative_notes"] is False
     assert body["word_details"] is False
     assert body["ocr"] is False
-
-
-def test_opensource_engine_answers_503(client, monkeypatch):
-    monkeypatch.setattr("app.engines.settings.translation_engine", "opensource")
-    resp = client.post("/translate", json={"text": "hola", "target_language": "Telugu"})
-    assert resp.status_code == 503
-    assert "not installed" in resp.json()["detail"]

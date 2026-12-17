@@ -9,7 +9,7 @@ from fastapi.responses import JSONResponse
 from app.errors import TranslationFailed, TranslationTimedOut, UserFacingError
 from app.media import transcribe
 from app.observability import init_observability
-from app.routes import documents, media, meta, text
+from app.routes import compare, documents, media, meta, text
 from app.validation_messages import friendly_validation_message
 
 logging.basicConfig(level=logging.INFO)
@@ -35,6 +35,7 @@ app.include_router(meta.router)
 app.include_router(text.router)
 app.include_router(media.router)
 app.include_router(documents.router)
+app.include_router(compare.router)
 
 
 @app.exception_handler(TranslationTimedOut)

@@ -2,7 +2,7 @@
 multi-target /translate, with optional romanization of the result."""
 
 from app.engines import get_engine
-from app.engines.base import EngineTranslation
+from app.engines.base import Engine, EngineTranslation
 
 # Re-exported: tests patch `app.translator._client.models.generate_content`.
 from app.engines.gemini_calls import _client  # noqa: F401
@@ -12,9 +12,10 @@ from app.models import MultiTranslateResponse, SentenceResult, TranslateResponse
 from app.romanize import romanize as romanize_text
 
 
-def effective_tone(tone: str) -> str:
+def effective_tone(tone: str, engine: Engine | None = None) -> str:
     """Engines without tone support always get "natural"."""
-    return tone if get_engine().capabilities.get("tone") else "natural"
+    engine = engine or get_engine()
+    return tone if engine.capabilities.get("tone") else "natural"
 
 
 def _to_response(result: EngineTranslation, target: str, romanize: bool) -> TranslateResponse:
@@ -46,9 +47,14 @@ def _to_response(result: EngineTranslation, target: str, romanize: bool) -> Tran
 
 
 def translate(
-    text: str, target_language: str, tone: str = "natural", romanize: bool = False
+    text: str,
+    target_language: str,
+    tone: str = "natural",
+    romanize: bool = False,
+    engine: Engine | None = None,
 ) -> TranslateResponse:
-    result = get_engine().translate(text, target_language, effective_tone(tone))
+    engine = engine or get_engine()
+    result = engine.translate(text, target_language, effective_tone(tone, engine))
     return _to_response(result, target_language, romanize)
 
 

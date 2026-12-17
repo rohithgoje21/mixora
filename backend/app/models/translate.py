@@ -76,3 +76,27 @@ class ReportRequest(BaseModel):
     target_language: str
     translation: str = Field(min_length=1, max_length=5000)
     reason: str = Field(default="", max_length=500)
+
+
+class CompareRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=5000)
+    target_language: str
+    tone: Tone = "natural"
+    romanize: bool = False
+
+    @field_validator("target_language")
+    @classmethod
+    def _known_language(cls, value: str) -> str:
+        return check_supported_language(value)
+
+
+class EngineResult(BaseModel):
+    engine: str
+    result: TranslateResponse | None  # null when this engine failed
+    error: str | None
+    seconds: float
+
+
+class CompareResponse(BaseModel):
+    target_language: str
+    results: list[EngineResult]

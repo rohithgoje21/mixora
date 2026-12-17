@@ -159,7 +159,7 @@ Use this paragraph to test every step. It has 10 languages.
 | 10 | Several target languages at once | Nice-to-have | No | built; device test pending |
 | 11 | Document translation (PDF/DOCX/TXT) | Nice-to-have | No | built; device test pending |
 | 12 | Conversation mode | Nice-to-have | Yes | built; device test pending |
-| 13 | Self-hosted open-source engine (Play Integrity skipped: not on Play) | Release | Yes | in progress |
+| 13 | Self-hosted open-source engine (Play Integrity skipped: not on Play) | Release | Yes | built (`engine/`, `docs/SELF_HOSTING.md`); Opus-MT path tested end-to-end in Docker; IndicTrans2/IndicXlit converters untested (need HF_TOKEN) |
 | 14 | Release Version 2 (GitHub Releases, not Google Play) | Release | Yes | prepared (`docs/RELEASE_V2.md`); not released |
 
 Update the Status column as each step finishes.

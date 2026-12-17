@@ -1,0 +1,89 @@
+# Self-hosted Mixora: backend + open-source translation engine + Caddy (HTTPS).
+# Step-by-step guide for a free Oracle Cloud Arm VM: docs/SELF_HOSTING.md
+#
+#   cp .env.selfhost.example .env     # then fill it in
+#   docker compose -f docker-compose.selfhost.yml up -d --build
+#
+# First start: `engine-setup` downloads and converts the models into the
+# `models` volume (~4.5 GB download, 15-40 min), then exits; the engine
+# starts after it. Later starts skip models that are already there.
+
+services:
+  engine-setup:
+    build:
+      context: ./engine
+      target: setup
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      MODELS_DIR: /models
+    volumes:
+      - models:/models
+    restart: "no"
+
+  engine:
+    build:
+      context: ./engine
+      target: runtime
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      MODELS_DIR: /models
+    volumes:
+      - models:/models:ro
+    depends_on:
+      engine-setup:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 5m  # loading ~20 models takes 1-3 minutes on 2 Arm cores
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      TRANSLATION_ENGINE: ${TRANSLATION_ENGINE:-opensource}
+      ENGINE_URL: http://engine:8001
+    volumes:
+      - whisper-cache:/home/appuser/.cache/huggingface
+    depends_on:
+      engine:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 2m  # Whisper loads at startup when WHISPER_ENABLED=true
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN in .env, e.g. mixora-yourname.duckdns.org}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  models:
+  whisper-cache:
+  caddy-data:
+  caddy-config:

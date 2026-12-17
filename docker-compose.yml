@@ -1,3 +1,6 @@
+# Local development: the backend alone, with the engine from backend/.env
+# (Gemini by default). To self-host with the open-source engine + HTTPS,
+# use docker-compose.selfhost.yml instead (docs/SELF_HOSTING.md).
 services:
   backend:
     build: ./backend

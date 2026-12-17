@@ -1,0 +1,7 @@
+# HTTPS in front of the backend, with a free Let's Encrypt certificate that
+# Caddy gets and renews by itself. DOMAIN comes from .env (see
+# docker-compose.selfhost.yml); ports 80 and 443 must be open to the internet.
+{$DOMAIN} {
+	encode gzip
+	reverse_proxy backend:8000
+}

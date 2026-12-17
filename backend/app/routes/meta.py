@@ -30,7 +30,7 @@ def capabilities() -> Capabilities:
         alternatives=engine.capabilities["alternatives"],
         alternative_notes=engine.capabilities["alternative_notes"],
         word_details=engine.capabilities["word_details"],
-        romanize=True,
+        romanize=engine.capabilities.get("romanize", True),
         ocr=tesseract_available(),
         transcribe=transcribe.is_available(),
         documents=True,

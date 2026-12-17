@@ -60,6 +60,7 @@ class GeminiEngine(Engine):
         "alternatives": True,
         "alternative_notes": True,
         "word_details": True,
+        "romanize": True,
     }
 
     def translate(self, text: str, target: str, tone: str) -> EngineTranslation:

@@ -27,6 +27,7 @@ Licences of every dependency are in [`../LICENSES.md`](../LICENSES.md).
 | POST | `/translate-paragraphs` | One chunk of a document (1-40 paragraphs, 5,000 chars) |
 | POST | `/document-docx` | Builds the translated `.docx` |
 | POST | `/report` | Flags a bad translation (logged only) |
+| POST | `/compare` | Both engines side by side; only when `ENABLE_COMPARE=true` (404 otherwise) |
 
 Errors are always `{"detail": "<friendly sentence>"}`; the app shows it as is.
 Uploads are processed in memory (audio in a temp file deleted right away) and
@@ -40,7 +41,10 @@ never stored. Logs never contain the user's text, images or audio.
 | `GEMINI_MODEL` | `gemini-3.5-flash-lite` | Gemini model name |
 | `APP_KEY` | blank | If set, POST endpoints need an `X-App-Key` header |
 | `GLITCHTIP_DSN` | blank | Crash reporting; blank = off |
-| `TRANSLATION_ENGINE` | `gemini` | `gemini` or `opensource` (not installed yet: answers 503) |
+| `TRANSLATION_ENGINE` | `gemini` | `gemini` or `opensource` (the self-hosted engine in `engine/`, see `docs/SELF_HOSTING.md`) |
+| `ENGINE_URL` | `http://engine:8001` | Where the open-source engine service listens |
+| `ENGINE_TIMEOUT_SECONDS` | `60` | Per-call timeout for the engine service |
+| `ENABLE_COMPARE` | `false` | Turns on `POST /compare` (runs both engines; needs `GEMINI_API_KEY`) |
 | `WHISPER_ENABLED` | `false` | Load faster-whisper at startup for `/transcribe` |
 | `WHISPER_MODEL` | `small` | Whisper size (`tiny`, `base`, `small`, `medium`) |
 
