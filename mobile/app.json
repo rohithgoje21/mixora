@@ -2,7 +2,7 @@
   "expo": {
     "name": "Mixora",
     "slug": "mixora",
-    "version": "1.0.0",
+    "version": "2.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "mixora",
@@ -38,7 +38,39 @@
       ],
       "expo-font",
       "@sentry/react-native",
-      "./modules/process-text-action/app.plugin.js"
+      "./modules/process-text-action/app.plugin.js",
+      [
+        "expo-share-intent",
+        {
+          "androidIntentFilters": [
+            "text/plain",
+            "image/*"
+          ],
+          "disableIOS": true
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Mixora uses the camera to read text in a photo so it can translate it.",
+          "photosPermission": "Mixora reads the photo you pick so it can translate the text in it.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Mixora uses the microphone to turn your speech into text for translation."
+        }
+      ],
+      "expo-sharing",
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Mixora uses the microphone to turn your speech into text for translation.",
+          "speechRecognitionPermission": "Mixora turns your speech into text for translation."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

@@ -24,8 +24,9 @@
   <p class="updated">Last updated: December 17, 2026</p>
 
   <p>
-    Mixora ("the app") translates text that you paste or type, or that you
-    select in another app and choose "Translate with Mixora" for. Mixora
+    Mixora ("the app") translates text that you paste or type, share into
+    it from another app, or select in another app and choose "Translate
+    with Mixora" for. Mixora
     only sees the text you choose to send it; it cannot read anything else
     in other apps. This page explains, plainly, what happens to that text.
   </p>
@@ -50,6 +51,56 @@
       does.
     </li>
   </ul>
+
+  <h2>Photos, voice recordings and documents</h2>
+  <ul>
+    <li>
+      <strong>Photos</strong> you take or pick for photo translation are sent
+      to our server only to read the text in them (with the open-source
+      Tesseract OCR engine). They are processed in memory and deleted as soon
+      as the text is read. We never keep them.
+    </li>
+    <li>
+      <strong>Voice, quick mode:</strong> your phone's own speech recognition
+      service (usually Google's) turns your speech into text. That happens
+      under your phone's settings and its provider's privacy policy; Mixora
+      only receives the resulting text.
+    </li>
+    <li>
+      <strong>Voice, mixed-language mode:</strong> a recording of up to 60
+      seconds is sent to our server, turned into text with the open-source
+      Whisper model, and deleted right after. We never keep recordings.
+    </li>
+    <li>
+      <strong>Documents</strong> (PDF, DOCX, TXT) are sent to our server only
+      to read their text, and deleted as soon as that's done. A translated
+      DOCX you save is created on request and is not kept on our server.
+    </li>
+    <li>
+      The text read from photos, voice and documents is then translated the
+      same way as typed text (see above).
+    </li>
+  </ul>
+
+  <h2>Permissions the app asks for</h2>
+  <ul>
+    <li><strong>Camera</strong>: only when you tap "Take photo".</li>
+    <li><strong>Microphone</strong>: only when you tap a microphone button.</li>
+    <li>
+      Picking photos and documents uses Android's own pickers, so Mixora only
+      sees the files you choose.
+    </li>
+  </ul>
+
+  <h2>Crash reports</h2>
+  <p>
+    If the app or our server crashes, a technical crash report (error
+    message, app version, phone model and Android version) is sent to
+    <a href="https://glitchtip.com" target="_blank" rel="noopener">GlitchTip</a>,
+    an open-source error-tracking service, so we can fix the problem. Crash
+    reports never include the text, photos, recordings or documents you
+    translate.
+  </p>
 
   <h2>What we collect</h2>
   <p>
@@ -79,6 +130,16 @@
     <li>You can clear your translation history at any time in the app.</li>
     <li>You can uninstall the app at any time, which removes all data stored on your phone.</li>
   </ul>
+
+  <h2>Which translation engine we use</h2>
+  <p>
+    Mixora currently translates with Google's Gemini API, on its free tier
+    (see above for what that means for your text). The app can also run on
+    a fully open-source translation engine (AI4Bharat IndicTrans2 and
+    Helsinki-NLP Opus-MT) hosted on our own server; if we switch to it,
+    your text will no longer be sent to Google for translation, and we will
+    update this page.
+  </p>
 
   <h2>Changes to this policy</h2>
   <p>

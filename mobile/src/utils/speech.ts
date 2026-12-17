@@ -6,7 +6,7 @@ function primarySubtag(bcp47: string): string {
   return bcp47.split('-')[0].toLowerCase();
 }
 
-async function hasVoiceFor(bcp47: string): Promise<boolean> {
+export async function hasVoiceFor(bcp47: string): Promise<boolean> {
   try {
     const voices = await Speech.getAvailableVoicesAsync();
     const wanted = primarySubtag(bcp47);

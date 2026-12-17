@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Linking,
@@ -78,8 +78,11 @@ function Sheet({ text: selectedText, readOnly }: ProcessTextProps) {
   }, []);
 
   // Translates straight away, then again whenever the user picks another language.
+  const translateInto = useEffectEvent((language: string) => {
+    if (!isEmpty && !isTooLong) runTranslation(language);
+  });
   useEffect(() => {
-    if (targetLanguage && !isEmpty && !isTooLong) runTranslation(targetLanguage);
+    if (targetLanguage) translateInto(targetLanguage);
   }, [targetLanguage]);
 
   const targetBcp47 = languages.find((l) => l.name === targetLanguage)?.bcp47 ?? 'en-IN';
@@ -90,7 +93,7 @@ function Sheet({ text: selectedText, readOnly }: ProcessTextProps) {
     setErrorMessage(null);
     const outcome = await translateAndSave({
       text: selectedText,
-      targetLanguage: language,
+      targetLanguages: [language],
       targetBcp47: languages.find((l) => l.name === language)?.bcp47 ?? 'en-IN',
       backendUrlOverride,
     });

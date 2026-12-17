@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import type { TranslateResult } from '@/src/api/types';
-import type { HistoryEntry } from './types';
+import type { ConversationTurn, HistoryEntry } from './types';
 
 const KEY = 'mixed-translator:history';
 const MAX_ENTRIES = 200;
@@ -21,25 +21,60 @@ async function save(entries: HistoryEntry[]): Promise<HistoryEntry[]> {
   return entries;
 }
 
+function newId(): string {
+  return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
+async function prepend(entry: HistoryEntry): Promise<HistoryEntry[]> {
+  const existing = await getHistory();
+  return save([entry, ...existing].slice(0, MAX_ENTRIES));
+}
+
+/** Saves one translation; pass several results for a multi-target translation. */
 export async function addHistoryEntry(entry: {
   inputText: string;
-  targetLanguage: string;
   targetBcp47: string;
-  result: TranslateResult;
+  results: TranslateResult[];
 }): Promise<HistoryEntry[]> {
-  const existing = await getHistory();
-  const newEntry: HistoryEntry = {
-    id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+  const [first] = entry.results;
+  return prepend({
+    id: newId(),
     createdAt: new Date().toISOString(),
+    kind: 'translation',
     inputText: entry.inputText,
-    targetLanguage: entry.targetLanguage,
+    targetLanguage: entry.results.map((r) => r.target_language).join(', '),
     targetBcp47: entry.targetBcp47,
-    detectedLanguages: entry.result.detected_languages,
-    result: entry.result,
+    detectedLanguages: first.detected_languages,
+    result: first,
+    results: entry.results.length > 1 ? entry.results : undefined,
     favourite: false,
-  };
-  const updated = [newEntry, ...existing].slice(0, MAX_ENTRIES);
-  return save(updated);
+  });
+}
+
+/** Saves a whole conversation as one History entry. */
+export async function addConversationEntry(
+  turns: ConversationTurn[],
+  languages: { top: string; bottom: string }
+): Promise<HistoryEntry[]> {
+  const inputText = turns.map((t) => t.original).join('\n');
+  const translation = turns.map((t) => t.translation).join('\n');
+  return prepend({
+    id: newId(),
+    createdAt: new Date().toISOString(),
+    kind: 'conversation',
+    inputText,
+    targetLanguage: `${languages.bottom} ↔ ${languages.top}`,
+    targetBcp47: 'en-IN',
+    detectedLanguages: [],
+    result: {
+      target_language: languages.top,
+      sentences: [],
+      translation,
+      detected_languages: [],
+    },
+    conversation: turns,
+    favourite: false,
+  });
 }
 
 export async function deleteHistoryEntry(id: string): Promise<HistoryEntry[]> {

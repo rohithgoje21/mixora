@@ -23,14 +23,15 @@ export async function getTodaysUsage(): Promise<{ count: number; limit: number }
   return { count: record.count, limit: DAILY_LIMIT };
 }
 
-export async function hasReachedDailyLimit(): Promise<boolean> {
+/** True if `needed` more translations (one per target language) won't fit today. */
+export async function hasReachedDailyLimit(needed = 1): Promise<boolean> {
   const { count } = await readRecord();
-  return count >= DAILY_LIMIT;
+  return count + needed > DAILY_LIMIT;
 }
 
-export async function recordTranslation(): Promise<number> {
+export async function recordTranslation(count = 1): Promise<number> {
   const record = await readRecord();
-  const updated = { date: record.date, count: record.count + 1 };
+  const updated = { date: record.date, count: record.count + count };
   await AsyncStorage.setItem(KEY, JSON.stringify(updated));
   return updated.count;
 }

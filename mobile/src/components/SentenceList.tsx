@@ -1,9 +1,10 @@
 import * as Clipboard from 'expo-clipboard';
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { SentenceResult } from '@/src/api/types';
 import { isRtlLanguage } from '@/src/constants/rtl';
+import type { RomanizedMode } from '@/src/storage/types';
 import { speakText, stopSpeaking } from '@/src/utils/speech';
 import { IconButton } from './IconButton';
 import { LanguageChip } from './LanguageChip';
@@ -15,6 +16,12 @@ type Props = {
   targetBcp47: string;
   highlightedLanguage: string | null;
   onVoiceMissing: (message: string) => void;
+  canSpeak: boolean;
+  showRomanized: boolean;
+  romanizedMode: RomanizedMode;
+  // Hidden when the server doesn't support them.
+  onMoreOptions?: (index: number) => void;
+  onWordByWord?: (index: number) => void;
 };
 
 export function SentenceList({
@@ -23,6 +30,11 @@ export function SentenceList({
   targetBcp47,
   highlightedLanguage,
   onVoiceMissing,
+  canSpeak,
+  showRomanized,
+  romanizedMode,
+  onMoreOptions,
+  onWordByWord,
 }: Props) {
   const border = useThemeColor({}, 'border');
   const text = useThemeColor({}, 'text');
@@ -30,20 +42,20 @@ export function SentenceList({
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const [speakingIndex, setSpeakingIndex] = useState<number | null>(null);
 
-  async function handleCopy(index: number, text: string) {
-    await Clipboard.setStringAsync(text);
+  async function handleCopy(index: number, value: string) {
+    await Clipboard.setStringAsync(value);
     setCopiedIndex(index);
     setTimeout(() => setCopiedIndex((cur) => (cur === index ? null : cur)), 1500);
   }
 
-  async function handleSpeak(index: number, text: string) {
+  async function handleSpeak(index: number, value: string) {
     if (speakingIndex === index) {
       stopSpeaking();
       setSpeakingIndex(null);
       return;
     }
     stopSpeaking();
-    const result = await speakText(text, targetBcp47, targetLanguage, () =>
+    const result = await speakText(value, targetBcp47, targetLanguage, () =>
       setSpeakingIndex((cur) => (cur === index ? null : cur))
     );
     if (!result.ok) {
@@ -60,23 +72,36 @@ export function SentenceList({
           highlightedLanguage !== null && highlightedLanguage !== sentence.detected_language;
         const originalRtl = isRtlLanguage(sentence.detected_language);
         const translationRtl = isRtlLanguage(targetLanguage);
+        const romanized = showRomanized ? sentence.romanized : null;
+        const replaceNative = !!romanized && romanizedMode === 'instead';
 
         return (
-          <View
-            key={index}
-            style={[styles.item, { borderColor: border }, faded && styles.faded]}>
+          <View key={index} style={[styles.item, { borderColor: border }, faded && styles.faded]}>
             <LanguageChip language={sentence.detected_language} />
-            <Text
-              style={[
-                styles.original,
-                { color: mutedText },
-                originalRtl && styles.rtl,
-              ]}>
+            <Text style={[styles.original, { color: mutedText }, originalRtl && styles.rtl]}>
               {sentence.original}
             </Text>
-            <Text style={[styles.translation, { color: text }, translationRtl && styles.rtl]}>
-              {sentence.translation}
-            </Text>
+            <Pressable
+              onPress={onWordByWord ? () => onWordByWord(index) : undefined}
+              disabled={!onWordByWord}
+              accessibilityRole={onWordByWord ? 'button' : 'text'}
+              accessibilityHint={onWordByWord ? 'Shows each word with its meaning' : undefined}>
+              {!replaceNative && (
+                <Text style={[styles.translation, { color: text }, translationRtl && styles.rtl]}>
+                  {sentence.translation}
+                </Text>
+              )}
+              {romanized ? (
+                <Text
+                  style={
+                    replaceNative
+                      ? [styles.translation, { color: text }]
+                      : [styles.romanized, { color: mutedText }]
+                  }>
+                  {romanized}
+                </Text>
+              ) : null}
+            </Pressable>
             <View style={styles.actions}>
               <IconButton
                 icon={copiedIndex === index ? 'checkmark' : 'copy-outline'}
@@ -84,12 +109,30 @@ export function SentenceList({
                 compact
                 onPress={() => handleCopy(index, sentence.translation)}
               />
-              <IconButton
-                icon={speakingIndex === index ? 'stop-circle-outline' : 'volume-medium-outline'}
-                label={speakingIndex === index ? 'Stop' : 'Read sentence aloud'}
-                compact
-                onPress={() => handleSpeak(index, sentence.translation)}
-              />
+              {canSpeak && (
+                <IconButton
+                  icon={speakingIndex === index ? 'stop-circle-outline' : 'volume-medium-outline'}
+                  label={speakingIndex === index ? 'Stop' : 'Read sentence aloud'}
+                  compact
+                  // Always the native script, so pronunciation stays right.
+                  onPress={() => handleSpeak(index, sentence.translation)}
+                />
+              )}
+              {onWordByWord && (
+                <IconButton
+                  icon="book-outline"
+                  label="Word by word"
+                  compact
+                  onPress={() => onWordByWord(index)}
+                />
+              )}
+              {onMoreOptions && (
+                <IconButton
+                  icon="swap-horizontal-outline"
+                  label="More options"
+                  onPress={() => onMoreOptions(index)}
+                />
+              )}
             </View>
           </View>
         );
@@ -115,12 +158,20 @@ const styles = StyleSheet.create({
     fontSize: 16,
     lineHeight: 22,
   },
+  romanized: {
+    fontSize: 14,
+    lineHeight: 20,
+    fontStyle: 'italic',
+    marginTop: 2,
+  },
   rtl: {
     writingDirection: 'rtl',
     textAlign: 'right',
   },
   actions: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
     marginTop: 6,
     marginLeft: -8,
   },

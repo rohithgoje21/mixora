@@ -1,4 +1,14 @@
-import { FlatList, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useMemo, useState } from 'react';
+import {
+  Modal,
+  Pressable,
+  SectionList,
+  StyleSheet,
+  Switch,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 import type { Language } from '@/src/api/types';
@@ -10,50 +20,193 @@ type Props = {
   selected: string;
   onSelect: (language: string) => void;
   onClose: () => void;
+  title?: string;
+  // "Multiple" mode: pick up to `maxSelected` targets. Only shown when
+  // `onSelectMany` is given.
+  multiMode?: boolean;
+  onMultiModeChange?: (multi: boolean) => void;
+  selectedMany?: string[];
+  onSelectMany?: (languages: string[]) => void;
+  maxSelected?: number;
 };
 
-export function LanguagePickerModal({ visible, languages, selected, onSelect, onClose }: Props) {
+type Section = { title: string; data: Language[] };
+
+function matches(language: Language, query: string): boolean {
+  if (!query) return true;
+  const q = query.toLowerCase();
+  return (
+    language.name.toLowerCase().includes(q) || language.native_name.toLowerCase().includes(q)
+  );
+}
+
+function buildSections(languages: Language[], query: string): Section[] {
+  const visible = languages.filter((l) => matches(l, query));
+  if (!visible.some((l) => l.group)) return [{ title: 'Languages', data: visible }];
+  return [
+    { title: 'Indian languages', data: visible.filter((l) => l.group === 'indian') },
+    { title: 'Other languages', data: visible.filter((l) => l.group !== 'indian') },
+  ].filter((section) => section.data.length > 0);
+}
+
+export function LanguagePickerModal({
+  visible,
+  languages,
+  selected,
+  onSelect,
+  onClose,
+  title = 'Translate into',
+  multiMode = false,
+  onMultiModeChange,
+  selectedMany = [],
+  onSelectMany,
+  maxSelected = 3,
+}: Props) {
   const background = useThemeColor({}, 'background');
+  const card = useThemeColor({}, 'card');
   const border = useThemeColor({}, 'border');
   const text = useThemeColor({}, 'text');
   const mutedText = useThemeColor({}, 'mutedText');
   const tint = useThemeColor({}, 'tint');
 
+  const [query, setQuery] = useState('');
+  // Edited locally; only applied when the user taps Done.
+  const [draft, setDraft] = useState<string[] | null>(null);
+  const many = draft ?? selectedMany;
+
+  const sections = useMemo(() => buildSections(languages, query.trim()), [languages, query]);
+  const showMulti = !!onSelectMany && multiMode;
+
+  function close() {
+    setQuery('');
+    setDraft(null);
+    onClose();
+  }
+
+  function toggleMany(name: string) {
+    if (many.includes(name)) setDraft(many.filter((n) => n !== name));
+    else if (many.length < maxSelected) setDraft([...many, name]);
+  }
+
+  function finishMany() {
+    if (many.length > 0) onSelectMany?.(many);
+    close();
+  }
+
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Close">
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={close}>
+      <Pressable style={styles.backdrop} onPress={close} accessibilityLabel="Close">
         <View />
       </Pressable>
       <View style={[styles.sheet, { backgroundColor: background }]}>
         <View style={[styles.header, { borderColor: border }]}>
-          <Text style={[styles.title, { color: text }]}>Translate into</Text>
-          <Pressable
-            onPress={onClose}
-            accessibilityRole="button"
-            accessibilityLabel="Close"
-            style={styles.closeButton}
-            hitSlop={8}>
-            <Ionicons name="close" size={24} color={mutedText} />
-          </Pressable>
+          <Text style={[styles.title, { color: text }]}>{title}</Text>
+          {showMulti ? (
+            <Pressable
+              onPress={finishMany}
+              disabled={many.length === 0}
+              accessibilityRole="button"
+              accessibilityLabel="Done"
+              style={styles.headerButton}
+              hitSlop={8}>
+              <Text style={{ color: tint, fontWeight: '700', opacity: many.length ? 1 : 0.4 }}>
+                Done
+              </Text>
+            </Pressable>
+          ) : (
+            <Pressable
+              onPress={close}
+              accessibilityRole="button"
+              accessibilityLabel="Close"
+              style={styles.headerButton}
+              hitSlop={8}>
+              <Ionicons name="close" size={24} color={mutedText} />
+            </Pressable>
+          )}
         </View>
-        <FlatList
-          data={languages}
+
+        {onSelectMany && (
+          <View style={[styles.multiRow, { borderColor: border }]}>
+            <View style={{ flex: 1 }}>
+              <Text style={[styles.rowLabel, { color: text }]}>Multiple languages</Text>
+              <Text style={[styles.hint, { color: mutedText }]}>
+                {multiMode
+                  ? `${many.length} of ${maxSelected} picked`
+                  : `Translate into up to ${maxSelected} at once`}
+              </Text>
+            </View>
+            <Switch
+              value={multiMode}
+              onValueChange={(value) => {
+                setDraft(null);
+                onMultiModeChange?.(value);
+              }}
+              accessibilityLabel="Multiple languages"
+            />
+          </View>
+        )}
+
+        <View style={[styles.searchBox, { backgroundColor: card, borderColor: border }]}>
+          <Ionicons name="search" size={18} color={mutedText} />
+          <TextInput
+            value={query}
+            onChangeText={setQuery}
+            placeholder="Search in English or the language itself"
+            placeholderTextColor={mutedText}
+            style={[styles.searchInput, { color: text }]}
+            autoCorrect={false}
+            accessibilityLabel="Search languages"
+          />
+        </View>
+
+        <SectionList
+          sections={sections}
           keyExtractor={(item) => item.name}
+          keyboardShouldPersistTaps="handled"
+          stickySectionHeadersEnabled={false}
+          ListEmptyComponent={
+            <Text style={[styles.empty, { color: mutedText }]}>No language matches “{query}”.</Text>
+          }
+          renderSectionHeader={({ section }) => (
+            <Text style={[styles.sectionTitle, { color: mutedText }]}>{section.title}</Text>
+          )}
           renderItem={({ item }) => {
-            const isSelected = item.name === selected;
+            const isSelected = showMulti ? many.includes(item.name) : item.name === selected;
+            const blocked = showMulti && !isSelected && many.length >= maxSelected;
             return (
               <Pressable
                 onPress={() => {
-                  onSelect(item.name);
-                  onClose();
+                  if (showMulti) {
+                    toggleMany(item.name);
+                  } else {
+                    onSelect(item.name);
+                    close();
+                  }
                 }}
-                accessibilityRole="button"
-                accessibilityState={{ selected: isSelected }}
-                style={[styles.row, { borderColor: border }]}>
-                <Text style={[styles.rowLabel, { color: text }]}>
-                  {item.name} · {item.native_name}
-                </Text>
-                {isSelected && <Ionicons name="checkmark" size={20} color={tint} />}
+                disabled={blocked}
+                accessibilityRole={showMulti ? 'checkbox' : 'button'}
+                accessibilityState={{ selected: isSelected, checked: isSelected, disabled: blocked }}
+                accessibilityLabel={`${item.name}${item.beta ? ', beta' : ''}`}
+                style={[styles.row, { borderColor: border, opacity: blocked ? 0.4 : 1 }]}>
+                <View style={styles.rowText}>
+                  <Text style={[styles.rowLabel, { color: text }]} numberOfLines={1}>
+                    {item.name} · {item.native_name}
+                  </Text>
+                  {item.beta && (
+                    <View style={[styles.beta, { borderColor: mutedText }]}>
+                      <Text style={[styles.betaLabel, { color: mutedText }]}>Beta</Text>
+                    </View>
+                  )}
+                </View>
+                {showMulti ? (
+                  <Ionicons
+                    name={isSelected ? 'checkbox' : 'square-outline'}
+                    size={22}
+                    color={isSelected ? tint : mutedText}
+                  />
+                ) : (
+                  isSelected && <Ionicons name="checkmark" size={20} color={tint} />
+                )}
               </Pressable>
             );
           }}
@@ -69,7 +222,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.4)',
   },
   sheet: {
-    maxHeight: '75%',
+    maxHeight: '80%',
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     paddingBottom: 24,
@@ -79,29 +232,88 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 20,
-    paddingVertical: 16,
+    paddingVertical: 12,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
   title: {
     fontSize: 17,
     fontWeight: '700',
   },
-  closeButton: {
+  headerButton: {
     minWidth: 44,
     minHeight: 44,
     alignItems: 'flex-end',
     justifyContent: 'center',
+  },
+  multiRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+    paddingVertical: 8,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    minHeight: 56,
+  },
+  hint: {
+    fontSize: 12,
+    marginTop: 2,
+  },
+  searchBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginHorizontal: 16,
+    marginTop: 12,
+    marginBottom: 4,
+    paddingHorizontal: 12,
+    borderRadius: 12,
+    borderWidth: StyleSheet.hairlineWidth,
+  },
+  searchInput: {
+    flex: 1,
+    minHeight: 44,
+    fontSize: 15,
+  },
+  sectionTitle: {
+    fontSize: 13,
+    fontWeight: '700',
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+    paddingHorizontal: 20,
+    paddingTop: 16,
+    paddingBottom: 6,
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 20,
-    paddingVertical: 14,
+    paddingVertical: 12,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    minHeight: 44,
+    minHeight: 48,
+  },
+  rowText: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginRight: 8,
   },
   rowLabel: {
     fontSize: 16,
+    flexShrink: 1,
+  },
+  beta: {
+    borderWidth: 1,
+    borderRadius: 6,
+    paddingHorizontal: 6,
+    paddingVertical: 1,
+  },
+  betaLabel: {
+    fontSize: 11,
+    fontWeight: '700',
+  },
+  empty: {
+    padding: 20,
+    textAlign: 'center',
   },
 });

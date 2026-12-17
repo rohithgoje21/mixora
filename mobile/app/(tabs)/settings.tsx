@@ -9,6 +9,7 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
+  Switch,
   Text,
   TextInput,
   View,
@@ -22,13 +23,18 @@ import { useThemeColor } from '@/src/components/Themed';
 import { PRIVACY_POLICY_URL } from '@/src/constants/links';
 import { useThemePreference } from '@/src/hooks/ThemePreferenceContext';
 import { getSettings, updateSettings } from '@/src/storage/settings';
-import type { ThemePreference } from '@/src/storage/types';
+import type { RomanizedMode, ThemePreference } from '@/src/storage/types';
 import { sendTestError } from '@/src/utils/crashReporting';
 
 const THEME_OPTIONS: { label: string; value: ThemePreference }[] = [
   { label: 'System', value: 'system' },
   { label: 'Light', value: 'light' },
   { label: 'Dark', value: 'dark' },
+];
+
+const ROMANIZED_OPTIONS: { label: string; value: RomanizedMode }[] = [
+  { label: 'Under the script', value: 'under' },
+  { label: 'Instead of the script', value: 'instead' },
 ];
 
 export default function SettingsScreen() {
@@ -44,13 +50,19 @@ export default function SettingsScreen() {
 
   const [defaultLanguage, setDefaultLanguage] = useState('English');
   const [languages, setLanguages] = useState<Language[]>([]);
-  const [pickerOpen, setPickerOpen] = useState(false);
+  const [pickerOpen, setPickerOpen] = useState<'default' | 'explanation' | null>(null);
+  const [explanationLanguage, setExplanationLanguage] = useState('English');
+  const [showRomanized, setShowRomanized] = useState(false);
+  const [romanizedMode, setRomanizedMode] = useState<RomanizedMode>('under');
   const [urlInput, setUrlInput] = useState('');
   const [testStatus, setTestStatus] = useState<'idle' | 'testing' | 'ok' | 'fail'>('idle');
 
   useEffect(() => {
     getSettings().then((settings) => {
       setDefaultLanguage(settings.defaultLanguage);
+      setExplanationLanguage(settings.explanationLanguage);
+      setShowRomanized(settings.showRomanized);
+      setRomanizedMode(settings.romanizedMode);
       setUrlInput(settings.backendUrlOverride ?? '');
       getLanguages(settings.backendUrlOverride).then(setLanguages).catch(() => {});
     });
@@ -59,6 +71,21 @@ export default function SettingsScreen() {
   async function handleSelectDefaultLanguage(language: string) {
     setDefaultLanguage(language);
     await updateSettings({ defaultLanguage: language });
+  }
+
+  async function handleSelectExplanationLanguage(language: string) {
+    setExplanationLanguage(language);
+    await updateSettings({ explanationLanguage: language });
+  }
+
+  async function handleShowRomanized(value: boolean) {
+    setShowRomanized(value);
+    await updateSettings({ showRomanized: value });
+  }
+
+  async function handleRomanizedMode(value: RomanizedMode) {
+    setRomanizedMode(value);
+    await updateSettings({ romanizedMode: value });
   }
 
   async function handleUrlBlur() {
@@ -84,12 +111,60 @@ export default function SettingsScreen() {
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <Section title="Default target language" mutedColor={mutedText}>
           <Pressable
-            onPress={() => setPickerOpen(true)}
+            onPress={() => setPickerOpen('default')}
             accessibilityRole="button"
             style={[styles.row, { borderColor: border, backgroundColor: card }]}>
             <Text style={{ color: text, fontSize: 15 }}>{defaultLanguage}</Text>
             <Ionicons name="chevron-forward" size={18} color={mutedText} />
           </Pressable>
+        </Section>
+
+        <Section title="English letters" mutedColor={mutedText}>
+          <View style={[styles.row, { borderColor: border, backgroundColor: card }]}>
+            <Text style={{ color: text, fontSize: 15, flexShrink: 1 }}>
+              Show translations in English letters
+            </Text>
+            <Switch
+              value={showRomanized}
+              onValueChange={handleShowRomanized}
+              accessibilityLabel="Show translations in English letters"
+            />
+          </View>
+          <View style={[styles.themeRow, { marginTop: 10, flexWrap: 'wrap' }]}>
+            {ROMANIZED_OPTIONS.map((option) => {
+              const isActive = romanizedMode === option.value;
+              return (
+                <Pressable
+                  key={option.value}
+                  onPress={() => handleRomanizedMode(option.value)}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: isActive }}
+                  style={[styles.themeChip, { borderColor: isActive ? tint : border }]}>
+                  <Text style={{ color: isActive ? tint : mutedText, fontWeight: '600' }}>
+                    {option.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+          <Text style={[styles.helper, { color: mutedText }]}>
+            For people who speak a language but can’t read its script, e.g. విజయం as
+            “vijayam”. Read aloud always uses the real script.
+          </Text>
+        </Section>
+
+        <Section title="Word meanings in" mutedColor={mutedText}>
+          <Pressable
+            onPress={() => setPickerOpen('explanation')}
+            accessibilityRole="button"
+            accessibilityLabel={`Explain words in ${explanationLanguage}`}
+            style={[styles.row, { borderColor: border, backgroundColor: card }]}>
+            <Text style={{ color: text, fontSize: 15 }}>{explanationLanguage}</Text>
+            <Ionicons name="chevron-forward" size={18} color={mutedText} />
+          </Pressable>
+          <Text style={[styles.helper, { color: mutedText }]}>
+            The language used to explain each word in “Word by word”.
+          </Text>
         </Section>
 
         <Section title="Backend URL" mutedColor={mutedText}>
@@ -106,7 +181,7 @@ export default function SettingsScreen() {
             accessibilityLabel="Backend URL override"
           />
           <Text style={[styles.helper, { color: mutedText }]}>
-            Leave blank to use the app's built-in server address.
+            Leave blank to use the app’s built-in server address.
           </Text>
           <Pressable
             onPress={handleTestConnection}
@@ -157,7 +232,7 @@ export default function SettingsScreen() {
           </Text>
           <Text style={[styles.helper, { color: mutedText }]}>
             Paste text that mixes several languages, pick one target language, and get a clean
-            translation -- powered by Gemini.
+            translation. Free and open source.
           </Text>
           <Pressable
             onPress={() => Linking.openURL(PRIVACY_POLICY_URL)}
@@ -183,11 +258,16 @@ export default function SettingsScreen() {
       </ScrollView>
 
       <LanguagePickerModal
-        visible={pickerOpen}
+        visible={pickerOpen !== null}
+        title={pickerOpen === 'explanation' ? 'Explain words in' : 'Default target language'}
         languages={languages}
-        selected={defaultLanguage}
-        onSelect={handleSelectDefaultLanguage}
-        onClose={() => setPickerOpen(false)}
+        selected={pickerOpen === 'explanation' ? explanationLanguage : defaultLanguage}
+        onSelect={
+          pickerOpen === 'explanation'
+            ? handleSelectExplanationLanguage
+            : handleSelectDefaultLanguage
+        }
+        onClose={() => setPickerOpen(null)}
       />
     </SafeAreaView>
   );

@@ -8,6 +8,14 @@ export const DEFAULT_SETTINGS: AppSettings = {
   defaultLanguage: 'English',
   backendUrlOverride: null,
   theme: 'system',
+  showRomanized: false,
+  romanizedMode: 'under',
+  explanationLanguage: 'English',
+  tone: 'natural',
+  multiTargetMode: false,
+  multiTargets: [],
+  speechLanguage: null,
+  conversationLanguages: { top: 'Hindi', bottom: 'Telugu' },
 };
 
 export async function getSettings(): Promise<AppSettings> {

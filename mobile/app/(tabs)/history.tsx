@@ -13,8 +13,10 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { getLanguages } from '@/src/api/client';
+import type { Language } from '@/src/api/types';
+import { HistoryDetail } from '@/src/components/HistoryDetail';
 import { HistoryRow } from '@/src/components/HistoryRow';
-import { ResultCard } from '@/src/components/ResultCard';
 import { useThemeColor } from '@/src/components/Themed';
 import {
   clearHistory,
@@ -39,10 +41,15 @@ export default function HistoryScreen() {
   const [favouritesOnly, setFavouritesOnly] = useState(false);
   const [selected, setSelected] = useState<HistoryEntry | null>(null);
   const [backendUrlOverride, setBackendUrlOverride] = useState<string | null>(null);
+  const [languages, setLanguages] = useState<Language[]>([]);
 
   const load = useCallback(async () => {
     setEntries(await getHistory());
-    setBackendUrlOverride((await getSettings()).backendUrlOverride);
+    const { backendUrlOverride: url } = await getSettings();
+    setBackendUrlOverride(url);
+    getLanguages(url)
+      .then(setLanguages)
+      .catch(() => {});
   }, []);
 
   useFocusEffect(
@@ -165,7 +172,9 @@ export default function HistoryScreen() {
         onRequestClose={() => setSelected(null)}>
         <SafeAreaView style={[styles.screen, { backgroundColor: background }]}>
           <View style={styles.header}>
-            <Text style={[styles.heading, { color: text }]}>Translation</Text>
+            <Text style={[styles.heading, { color: text }]}>
+              {selected?.kind === 'conversation' ? 'Conversation' : 'Translation'}
+            </Text>
             <Pressable
               onPress={() => setSelected(null)}
               accessibilityRole="button"
@@ -180,10 +189,9 @@ export default function HistoryScreen() {
               keyExtractor={(item) => item.id}
               contentContainerStyle={styles.listContent}
               renderItem={({ item }) => (
-                <ResultCard
-                  result={item.result}
-                  targetBcp47={item.targetBcp47}
-                  inputText={item.inputText}
+                <HistoryDetail
+                  entry={item}
+                  languages={languages}
                   backendUrlOverride={backendUrlOverride}
                 />
               )}

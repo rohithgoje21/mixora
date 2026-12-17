@@ -40,7 +40,7 @@ export function ReportModal({ visible, onClose, onSubmit }: Props) {
         <View style={[styles.sheet, { backgroundColor: background, borderColor: border }]}>
           <Text style={[styles.title, { color: text }]}>Report this translation</Text>
           <Text style={[styles.subtitle, { color: mutedText }]}>
-            Tell us what's wrong (optional), so we can look into it.
+            Tell us what’s wrong (optional), so we can look into it.
           </Text>
           <TextInput
             value={reason}
@@ -53,7 +53,7 @@ export function ReportModal({ visible, onClose, onSubmit }: Props) {
             maxLength={500}
             accessibilityLabel="Reason for reporting"
           />
-          {status === 'sent' && <Text style={{ color: tint }}>Thanks, we'll look into it.</Text>}
+          {status === 'sent' && <Text style={{ color: tint }}>Thanks, we’ll look into it.</Text>}
           {status === 'error' && (
             <Text style={{ color: danger }}>Could not send the report. Try again.</Text>
           )}

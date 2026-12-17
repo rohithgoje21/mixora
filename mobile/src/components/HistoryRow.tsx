@@ -39,6 +39,7 @@ export function HistoryRow({ entry, onPress, onLongPress, onToggleFavourite }: P
           {firstLine(entry.inputText)}
         </Text>
         <Text style={[styles.meta, { color: mutedText }]}>
+          {entry.kind === 'conversation' ? 'Conversation · ' : ''}
           {entry.targetLanguage} · {formatDate(entry.createdAt)}
         </Text>
       </View>
