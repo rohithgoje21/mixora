@@ -1,0 +1,87 @@
+# Mixed Translator — project decisions
+
+Android app. Users paste text that mixes several languages in one paragraph
+(for example Telugu, Hindi, Spanish, French, German, English, Japanese,
+Chinese, Arabic and Korean sentences together), pick ONE target language, and
+get the whole text translated into that language.
+
+## How the app works (3 parts)
+
+The phone sends text to the backend. The backend asks Claude to translate it,
+checks the reply, and sends clean JSON back. The Anthropic API key never
+leaves the server.
+
+```
+mobile (Expo / React Native)  --POST /translate-->  backend (FastAPI)  --API call-->  Claude
+                               <--JSON-------------                    <--JSON-------
+```
+
+## Tech stack
+
+- `mobile/`: React Native with Expo (latest SDK), TypeScript, Expo Router.
+  Must run in Expo Go for now (no custom native modules yet).
+- `backend/`: Python 3.11+, FastAPI, Pydantic v2, the official `anthropic`
+  Python SDK. Runs in Docker.
+- The phone app NEVER holds the Anthropic API key. Only the backend has it,
+  read from `backend/.env`.
+
+## How translation works
+
+- The app sends `POST /translate` with `{text, target_language}`.
+- The backend makes ONE Claude API call and returns JSON: each sentence with
+  its original text, detected language and translation, plus the full joined
+  translation.
+- The model name comes from `ANTHROPIC_MODEL` in `.env` (default
+  `claude-haiku-5-5`).
+
+## Release
+
+- Published on Google Play. Android package name: `com.rohithgoje.mixedtranslator`
+  (it can never change after publishing).
+- Must target Android API level 36 or higher and request only the permissions
+  it really uses.
+
+## Version 1 features (only these for now)
+
+1. Paste or type text, pick a target language, tap Translate
+2. Language tags per sentence (coloured chips) and a sentence-by-sentence view
+3. Copy, share, read aloud
+4. History saved on the phone; settings for default language and backend URL
+
+## Supported target languages (17)
+
+English, Telugu, Hindi, Tamil, Kannada, Malayalam, Marathi, Bengali,
+Gujarati, Urdu, Spanish, French, German, Japanese, Chinese (Simplified),
+Korean, Arabic.
+
+## Test text
+
+Use this paragraph to test every step. It has 10 languages.
+
+```
+కష్టపడితే ఏదైనా సాధించవచ్చు. सफलता उन्हीं को मिलती है जो कभी हार नहीं मानते। Nunca dejes de perseguir tus sueños. Le succès vient avec la patience et la persévérance. Wer an sich glaubt, kann Großes erreichen. Every day is a new opportunity to learn something valuable. 明日は今日よりもっと良くなるかもしれません。努力是通往成功的关键。 الصبر والعمل الجاد يقودان إلى النجاح. 포기하지 않으면 언젠가는 꿈을 이룰 수 있습니다.
+```
+
+## Coding rules
+
+- Small files, clear names.
+- Comments only where logic isn't obvious.
+- No secrets in code — secrets live in `.env` files, never committed.
+- Ask before adding a new library.
+
+## Build plan (for picking up where we left off)
+
+| # | Step | Status |
+|---|------|--------|
+| 0 | Project setup and CLAUDE.md | done |
+| 1 | Backend translation API | pending |
+| 2 | Backend tests and Docker | pending |
+| 3 | Expo app and Translate screen | pending |
+| 4 | Language tags and sentence view | pending |
+| 5 | Copy, share, read aloud | pending |
+| 6 | History and settings | pending |
+| 7 | Polish and edge cases | pending |
+| 8 | Deploy backend and build APK | not started here — needs your own Azure/Render + EAS accounts |
+| 9 | Publish on Google Play | not started here — needs your own Google Play Console account |
+
+Update the Status column as each step finishes.
