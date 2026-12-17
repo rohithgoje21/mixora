@@ -15,7 +15,12 @@
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ]
     },
     "plugins": [
       "expo-router",
@@ -53,14 +58,15 @@
         "expo-image-picker",
         {
           "cameraPermission": "Mixora uses the camera to read text in a photo so it can translate it.",
-          "photosPermission": "Mixora reads the photo you pick so it can translate the text in it.",
-          "microphonePermission": false
+          "photosPermission": "Mixora reads the photo you pick so it can translate the text in it."
         }
       ],
       [
         "expo-audio",
         {
-          "microphonePermission": "Mixora uses the microphone to turn your speech into text for translation."
+          "microphonePermission": "Mixora uses the microphone to turn your speech into text for translation.",
+          "enableBackgroundPlayback": false,
+          "enableBackgroundRecording": false
         }
       ],
       "expo-sharing",
