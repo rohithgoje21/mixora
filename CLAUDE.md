@@ -74,8 +74,8 @@ Use this paragraph to test every step. It has 10 languages.
 | # | Step | Status |
 |---|------|--------|
 | 0 | Project setup and CLAUDE.md | done |
-| 1 | Backend translation API | pending |
-| 2 | Backend tests and Docker | pending |
+| 1 | Backend translation API | done |
+| 2 | Backend tests and Docker | done |
 | 3 | Expo app and Translate screen | pending |
 | 4 | Language tags and sentence view | pending |
 | 5 | Copy, share, read aloud | pending |
