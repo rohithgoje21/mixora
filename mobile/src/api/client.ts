@@ -13,6 +13,9 @@ import type {
 } from './types';
 
 const REQUEST_TIMEOUT_MS = 65_000;
+// Several targets run one detect call, then the rest in parallel: allow
+// for two slow (free-tier) model calls back to back.
+const MULTI_TARGET_TIMEOUT_MS = 130_000;
 const DEFAULT_BASE_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:8000';
 const APP_KEY = process.env.EXPO_PUBLIC_APP_KEY;
 
@@ -37,12 +40,13 @@ type RequestOptions = {
   baseUrl?: string | null;
   signal?: AbortSignal;
   responseType?: 'json' | 'arraybuffer';
+  timeoutMs?: number;
 };
 
 async function request<T>(path: string, options: RequestOptions): Promise<T> {
   const url = `${resolveBaseUrl(options.baseUrl)}${path}`;
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  const timeout = setTimeout(() => controller.abort(), options.timeoutMs ?? REQUEST_TIMEOUT_MS);
   // A caller's cancel (e.g. the document Cancel button) also aborts.
   const onCallerAbort = () => controller.abort();
   options.signal?.addEventListener('abort', onCallerAbort);
@@ -149,6 +153,7 @@ export function translateMulti(
     method: 'POST',
     body: { text, target_languages: targetLanguages, ...options },
     baseUrl,
+    timeoutMs: MULTI_TARGET_TIMEOUT_MS,
   });
 }
 
