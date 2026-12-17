@@ -23,3 +23,8 @@ services:
         sync: false
       - key: APP_KEY
         sync: false
+      - key: TRANSLATION_ENGINE
+        value: gemini
+      # Whisper "small" needs ~500 MB RAM; the free plan has 512 MB in total.
+      - key: WHISPER_ENABLED
+        value: "false"

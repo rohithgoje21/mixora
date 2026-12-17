@@ -13,5 +13,14 @@ class Settings(BaseSettings):
     app_key: str = ""  # optional X-App-Key header check, set for deployed builds
     glitchtip_dsn: str = ""  # crash reporting; blank = reporting stays off
 
+    # "gemini" (free AI provider) or "opensource" (self-hosted IndicTrans2 +
+    # Opus-MT; not installed yet, so every call answers 503 for now).
+    translation_engine: str = "gemini"
+
+    # Voice transcription with faster-whisper. Off by default: the "small"
+    # model needs ~500 MB RAM, more than Render's free plan has.
+    whisper_enabled: bool = False
+    whisper_model: str = "small"
+
 
 settings = Settings()

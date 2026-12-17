@@ -5,3 +5,24 @@ pydantic-settings>=2.6,<3.0
 google-genai>=1.0
 python-dotenv>=1.0,<2.0
 sentry-sdk[fastapi]>=2.0,<3.0
+# Uploads (multipart/form-data)
+python-multipart>=0.0.9,<1.0
+# Photos: Tesseract OCR + image clean-up
+pillow>=10.1,<14
+numpy>=1.26,<3
+opencv-python-headless>=4.9,<6
+pytesseract>=0.3.10,<0.4
+# Documents (no PyMuPDF: it is AGPL)
+pypdf>=4.0,<8
+pypdfium2>=4.0,<6
+python-docx>=1.1,<2
+# Romanization and word segmentation
+jieba>=0.42,<0.43
+pypinyin>=0.50,<1
+fugashi>=1.3,<2
+unidic-lite>=1.0.8,<2
+# Voice (only loaded when WHISPER_ENABLED=true)
+faster-whisper>=1.0,<2
+# faster-whisper 1.2 passes `metadata_errors` to av.open(), which newer
+# PyAV releases removed (19.x fails; 16.1 verified to work).
+av>=12,<17
