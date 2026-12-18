@@ -20,9 +20,9 @@
       "android": {
         "buildType": "apk"
       },
+      "environment": "production",
       "env": {
-        "EXPO_PUBLIC_API_URL": "{https://your-backend-url}",
-        "EXPO_PUBLIC_APP_KEY": "{the same value as the backend's APP_KEY secret}",
+        "EXPO_PUBLIC_API_URL": "https://mixora-backend-l7ld.onrender.com",
         "EXPO_PUBLIC_GLITCHTIP_DSN": "https://5d8b55b88c9d4916b4a0d7099334f00c@app.glitchtip.com/30763"
       }
     },
@@ -31,9 +31,9 @@
       "android": {
         "buildType": "apk"
       },
+      "environment": "production",
       "env": {
-        "EXPO_PUBLIC_API_URL": "{https://your-backend-url}",
-        "EXPO_PUBLIC_APP_KEY": "{the same value as the backend's APP_KEY secret}",
+        "EXPO_PUBLIC_API_URL": "https://mixora-backend-l7ld.onrender.com",
         "EXPO_PUBLIC_GLITCHTIP_DSN": "https://5d8b55b88c9d4916b4a0d7099334f00c@app.glitchtip.com/30763"
       }
     },
@@ -42,9 +42,9 @@
       "android": {
         "buildType": "apk"
       },
+      "environment": "production",
       "env": {
-        "EXPO_PUBLIC_API_URL": "{https://your-backend-url}",
-        "EXPO_PUBLIC_APP_KEY": "{the same value as the backend's APP_KEY secret}",
+        "EXPO_PUBLIC_API_URL": "https://mixora-backend-l7ld.onrender.com",
         "EXPO_PUBLIC_GLITCHTIP_DSN": "https://5d8b55b88c9d4916b4a0d7099334f00c@app.glitchtip.com/30763",
         "ORG_GRADLE_PROJECT_reactNativeArchitectures": "arm64-v8a"
       }
@@ -54,9 +54,9 @@
       "android": {
         "buildType": "apk"
       },
+      "environment": "production",
       "env": {
-        "EXPO_PUBLIC_API_URL": "{https://your-backend-url}",
-        "EXPO_PUBLIC_APP_KEY": "{the same value as the backend's APP_KEY secret}",
+        "EXPO_PUBLIC_API_URL": "https://mixora-backend-l7ld.onrender.com",
         "EXPO_PUBLIC_GLITCHTIP_DSN": "https://5d8b55b88c9d4916b4a0d7099334f00c@app.glitchtip.com/30763",
         "ORG_GRADLE_PROJECT_reactNativeArchitectures": "armeabi-v7a"
       }

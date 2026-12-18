@@ -1,11 +1,27 @@
-Mixora 2.0
-- Translate from any app: select text, tap "Translate with Mixora"
+## Mixora 2.0
+
+Paste text that mixes several languages and get it all translated at once.
+
+### What's new
+- Translate from any app: select text, tap "Translate with Mixora" (and replace it in place while typing)
+- "Translate copied text" Quick Settings tile
 - Share text or photos into Mixora
-- Read text from photos (signboards, menus, Telugu, Hindi, Tamil and more)
-- Speak instead of typing
-- 30 languages, including all 22 Indian languages
-- Show translations in English letters
-- Choose a tone, see other ways to say it, and word-by-word meanings
-- Translate into up to 3 languages at once
+- Read text from photos: signboards, menus, Telugu, Hindi, Tamil and more
 - Translate PDF, Word and text files
-- Conversation mode for two people
+- Speak instead of typing, and a two-person conversation mode
+- 30 languages, including all 22 Indian languages
+- Understands Hinglish and Tenglish (Hindi or Telugu typed in English letters)
+- Show translations in English letters
+- Choose a tone, see other ways to say it, word-by-word meanings, and "Explain" for slang and idioms
+- Translate into up to 3 languages at once
+- Star translations to keep them; back up and restore your history
+- App menus in English, Hindi or Telugu; light and dark themes
+
+### How to install
+1. Download `mixora-2.0.0-arm64.apk` below (almost every phone). If it won't install, use `mixora-2.0.0-armv7.apk`.
+2. Open the file. Android asks you to allow "Install unknown apps" for your browser; allow it, then tap Install.
+3. Optional automatic updates: install Obtainium, tap Add app, and paste `https://github.com/rohithgoje21/mixora`.
+
+The first translation after a quiet spell can take up to a minute while the free server wakes up.
+
+Privacy policy: https://rohithgoje21.github.io/mixora/privacy-policy/

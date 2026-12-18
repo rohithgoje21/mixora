@@ -29,17 +29,22 @@ What the free plan means in practice:
 
 ## 2. Point the app at it
 
-In `mobile/eas.json`, in **both** `production-arm64` and `production-armv7`
-(and `production`/`preview` if you use them), replace:
+- **Backend URL:** `EXPO_PUBLIC_API_URL` in `mobile/eas.json` (the
+  `preview` and `production*` profiles). Currently
+  `https://mixora-backend-l7ld.onrender.com`.
+- **APP_KEY:** not in git. It is an EAS environment variable
+  (`EXPO_PUBLIC_APP_KEY`, environment `production`, visibility
+  "sensitive"), which the release profiles load through
+  `"environment": "production"`. To change it, update both places with the
+  same value:
+  - Render dashboard > mixora-backend > Environment > `APP_KEY`
+  - `npx eas-cli env:update --name EXPO_PUBLIC_APP_KEY --environment production`
 
-- `{https://your-backend-url}` with your Render URL (no trailing slash)
-- `{the same value as the backend's APP_KEY secret}` with the APP_KEY string
-  from step 1
+  Then rebuild the APKs.
 
 The APP_KEY ends up inside the APK, so anyone determined can pull it out.
 It only stops casual misuse; the per-day limit in the app is the other guard.
-That is acceptable for a free app. Change it on Render and rebuild if it is
-abused.
+That is acceptable for a free app. Change it and rebuild if it is abused.
 
 ## 3. Build the two APKs
 
@@ -121,7 +126,7 @@ The app does not ask for storage, contacts, location or "draw over other
 apps". Storage, overlay and background-audio permissions are blocked in
 `app.json`. The privacy policy at
 https://rohithgoje21.github.io/mixora/privacy-policy/ covers all of this.
-Fill in its `{your contact email}` placeholder before you release.
+Its contact is the repo's GitHub Issues page.
 
 ## 7. Releasing a later update
 
