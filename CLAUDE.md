@@ -228,6 +228,10 @@ and `@sentry/react-native`) require compileSdk 37+.
     Mixed = expo-audio recording sent to `/transcribe`)
   - `src/components/` (ResultCard with English letters, AlternativesSheet,
     WordsSheet)
+- **File uploads:** the global `fetch` is Expo's (`expo/fetch`). It
+  rejects React Native's `{ uri, name, type }` FormData parts with
+  "Unsupported FormDataPart implementation", so `fileField()` in
+  `src/api/client.ts` sends an object with `name`, `type` and `bytes()`.
 - **Daily limit:** each target language counts as one translation, and a
   document counts as one.
 - **Update notice:** `src/update/` asks GitHub's releases API (no user

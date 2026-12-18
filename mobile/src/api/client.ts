@@ -1,3 +1,5 @@
+import { File } from 'expo-file-system';
+
 import type {
   Alternative,
   Capabilities,
@@ -70,6 +72,7 @@ async function request<T>(path: string, options: RequestOptions): Promise<T> {
       signal: controller.signal,
     });
   } catch (err) {
+    if (__DEV__) console.warn(`[api] ${options.method ?? 'GET'} ${path} failed:`, String(err));
     if (options.signal?.aborted) throw new ApiError('Cancelled.');
     if (err instanceof Error && err.name === 'AbortError') {
       throw new ApiError('The server took too long to respond. Please try again.');
@@ -116,8 +119,16 @@ function friendlyErrorMessage(status: number): string {
 }
 
 function fileField(form: FormData, file: UploadFile) {
-  // React Native's FormData accepts { uri, name, type } for files.
-  form.append('file', { uri: file.uri, name: file.name, type: file.mimeType } as unknown as Blob);
+  // The global fetch is Expo's (expo/fetch), which can't send React Native's
+  // { uri, name, type } file parts. It reads a part through bytes(), and
+  // takes the filename and content type from name and type.
+  const source = new File(file.uri);
+  const part = {
+    name: file.name,
+    type: file.mimeType,
+    bytes: async () => new Uint8Array(await source.arrayBuffer()),
+  };
+  form.append('file', part as unknown as Blob);
 }
 
 export function getLanguages(baseUrl?: string | null): Promise<Language[]> {
