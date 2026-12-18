@@ -149,16 +149,16 @@ Use this paragraph to test every step. It has 10 languages.
 | 0 | Dev build + updated CLAUDE.md | Setup | Yes | done |
 | 1 | Crash reporting (GlitchTip) | Setup | Yes | done |
 | 2 | Translate from any app (text selection) | Must-have | Yes | done |
-| 3 | Share into Mixora | Must-have | Yes | built; device test pending |
-| 4 | Camera and photo translation (Tesseract) | Must-have | Yes | built; device test pending |
-| 5 | Voice input (Android recognizer + Whisper) | Must-have | Yes | built; device test pending (Whisper off on Render free) |
-| 6 | More Indian languages (17 -> 30) | Must-have | No | built; device test pending |
-| 7 | Translation in English letters (romanization) | Must-have | No | built; device test pending |
-| 8 | Tone choice and alternative translations | Must-have | No | built; device test pending |
-| 9 | Word-by-word meanings | Nice-to-have | No | built; device test pending |
-| 10 | Several target languages at once | Nice-to-have | No | built; device test pending |
-| 11 | Document translation (PDF/DOCX/TXT) | Nice-to-have | No | built; device test pending |
-| 12 | Conversation mode | Nice-to-have | Yes | built; device test pending |
+| 3 | Share into Mixora | Must-have | Yes | done (device-tested 2026-12-18) |
+| 4 | Camera and photo translation (Tesseract) | Must-have | Yes | done (device-tested 2026-12-18) |
+| 5 | Voice input (Android recognizer + Whisper) | Must-have | Yes | done (device-tested 2026-12-18; Whisper off on Render free) |
+| 6 | More Indian languages (17 -> 30) | Must-have | No | done (device-tested 2026-12-18) |
+| 7 | Translation in English letters (romanization) | Must-have | No | done (device-tested 2026-12-18) |
+| 8 | Tone choice and alternative translations | Must-have | No | done (device-tested 2026-12-18) |
+| 9 | Word-by-word meanings | Nice-to-have | No | done (device-tested 2026-12-18) |
+| 10 | Several target languages at once | Nice-to-have | No | done (device-tested 2026-12-18) |
+| 11 | Document translation (PDF/DOCX/TXT) | Nice-to-have | No | done (device-tested 2026-12-18) |
+| 12 | Conversation mode | Nice-to-have | Yes | done (device-tested 2026-12-18) |
 | 13 | Self-hosted open-source engine (Play Integrity skipped: not on Play) | Release | Yes | built (`engine/`, `docs/SELF_HOSTING.md`); Opus-MT path tested end-to-end in Docker; IndicTrans2/IndicXlit converters untested (need HF_TOKEN) |
 | 14 | Release Version 2 (GitHub Releases, not Google Play) | Release | Yes | prepared (`docs/RELEASE_V2.md`); not released |
 
