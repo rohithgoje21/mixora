@@ -71,6 +71,8 @@ export default function TranslateScreen() {
   const [status, setStatus] = useState<Status>('idle');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [results, setResults] = useState<TranslateResult[]>([]);
+  const [historyId, setHistoryId] = useState<string | undefined>(undefined);
+  const [historySaved, setHistorySaved] = useState(false);
   const [activeResult, setActiveResult] = useState(0);
   // Changes with every translation, so result cards start fresh.
   const [resultId, setResultId] = useState(0);
@@ -130,6 +132,8 @@ export default function TranslateScreen() {
     });
     if (outcome.status === 'success') {
       setResults(outcome.results);
+      setHistoryId(outcome.historyId);
+      setHistorySaved(false);
       setActiveResult(0);
       setResultId((id) => id + 1);
     }
@@ -399,6 +403,9 @@ export default function TranslateScreen() {
               backendUrlOverride={backendUrlOverride}
               capabilities={capabilities}
               tone={tone}
+              historyId={historyId}
+              initiallySaved={historySaved}
+              onSavedChange={setHistorySaved}
             />
           )}
         </ScrollView>

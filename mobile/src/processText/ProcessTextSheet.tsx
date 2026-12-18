@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import * as Clipboard from 'expo-clipboard';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -18,6 +19,7 @@ import { LanguagePickerModal } from '@/src/components/LanguagePickerModal';
 import { ResultCard } from '@/src/components/ResultCard';
 import { useThemeColor } from '@/src/components/Themed';
 import { ThemePreferenceProvider } from '@/src/hooks/ThemePreferenceContext';
+import { loadAppLanguage } from '@/src/i18n';
 import { getSettings } from '@/src/storage/settings';
 import { DAILY_LIMIT } from '@/src/storage/usage';
 import { MAX_INPUT_LENGTH, translateAndSave } from '@/src/translation/translateAndSave';
@@ -30,16 +32,24 @@ type Status = 'loading' | 'success' | 'error' | 'limit-reached';
  * outside Expo Router, so it brings its own providers.
  */
 export function ProcessTextSheet(props: ProcessTextProps) {
+  useEffect(() => {
+    loadAppLanguage();
+  }, []);
+
   return (
     <SafeAreaProvider>
       <ThemePreferenceProvider>
-        <Sheet text={props.text ?? ''} readOnly={props.readOnly ?? true} />
+        <Sheet
+          text={props.text ?? ''}
+          readOnly={props.readOnly ?? true}
+          fromClipboard={props.fromClipboard ?? false}
+        />
       </ThemePreferenceProvider>
     </SafeAreaProvider>
   );
 }
 
-function Sheet({ text: selectedText, readOnly }: ProcessTextProps) {
+function Sheet({ text: initialText, readOnly, fromClipboard }: ProcessTextProps) {
   const insets = useSafeAreaInsets();
   const background = useThemeColor({}, 'background');
   const text = useThemeColor({}, 'text');
@@ -48,6 +58,32 @@ function Sheet({ text: selectedText, readOnly }: ProcessTextProps) {
   const card = useThemeColor({}, 'card');
   const tint = useThemeColor({}, 'tint');
   const danger = useThemeColor({}, 'danger');
+
+  // From the Quick Settings tile the text is whatever was copied. Android
+  // only lets the app in front read the clipboard, so read it after the
+  // sheet is showing, and retry briefly in case focus arrives late.
+  const [selectedText, setSelectedText] = useState(fromClipboard ? '' : initialText);
+  const [textReady, setTextReady] = useState(!fromClipboard);
+  useEffect(() => {
+    if (!fromClipboard) return;
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout>;
+    async function read(attempt: number) {
+      const value = await Clipboard.getStringAsync().catch(() => '');
+      if (cancelled) return;
+      if (!value.trim() && attempt < 3) {
+        timer = setTimeout(() => read(attempt + 1), 300);
+        return;
+      }
+      setSelectedText(value);
+      setTextReady(true);
+    }
+    timer = setTimeout(() => read(0), 150);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [fromClipboard]);
 
   const isEmpty = !selectedText.trim();
   const isTooLong = selectedText.length > MAX_INPUT_LENGTH;
@@ -59,6 +95,7 @@ function Sheet({ text: selectedText, readOnly }: ProcessTextProps) {
   const [status, setStatus] = useState<Status>('loading');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [result, setResult] = useState<TranslateResult | null>(null);
+  const [historyId, setHistoryId] = useState<string | undefined>(undefined);
   // Ignores a slower, older response after the user switches language.
   const latestRequest = useRef(0);
 
@@ -82,8 +119,8 @@ function Sheet({ text: selectedText, readOnly }: ProcessTextProps) {
     if (!isEmpty && !isTooLong) runTranslation(language);
   });
   useEffect(() => {
-    if (targetLanguage) translateInto(targetLanguage);
-  }, [targetLanguage]);
+    if (targetLanguage && textReady) translateInto(targetLanguage);
+  }, [targetLanguage, textReady]);
 
   const targetBcp47 = languages.find((l) => l.name === targetLanguage)?.bcp47 ?? 'en-IN';
 
@@ -98,7 +135,10 @@ function Sheet({ text: selectedText, readOnly }: ProcessTextProps) {
       backendUrlOverride,
     });
     if (requestId !== latestRequest.current) return;
-    if (outcome.status === 'success') setResult(outcome.result);
+    if (outcome.status === 'success') {
+      setResult(outcome.result);
+      setHistoryId(outcome.historyId);
+    }
     if (outcome.status === 'error') setErrorMessage(outcome.message);
     setStatus(outcome.status);
   }
@@ -150,7 +190,13 @@ function Sheet({ text: selectedText, readOnly }: ProcessTextProps) {
           keyboardShouldPersistTaps="handled">
           <View style={[styles.selectedBox, { backgroundColor: card, borderColor: border }]}>
             <Text style={[styles.selectedText, { color: mutedText }]} numberOfLines={4}>
-              {isEmpty ? 'No text was selected.' : selectedText}
+              {!textReady
+                ? 'Reading what you copied…'
+                : isEmpty
+                  ? fromClipboard
+                    ? 'Nothing is copied right now. Copy some text, then tap the tile again.'
+                    : 'No text was selected.'
+                  : selectedText}
             </Text>
           </View>
 
@@ -208,6 +254,8 @@ function Sheet({ text: selectedText, readOnly }: ProcessTextProps) {
 
               {status === 'success' && result && (
                 <ResultCard
+                  key={historyId}
+                  historyId={historyId}
                   result={result}
                   targetBcp47={targetBcp47}
                   inputText={selectedText}

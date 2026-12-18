@@ -57,7 +57,7 @@ def test_capabilities_shape(client, monkeypatch):
     assert resp.status_code == 200
     assert resp.json() == {
         "engine": "gemini", "tone": True, "alternatives": True, "alternative_notes": True,
-        "word_details": True, "romanize": True, "ocr": True, "transcribe": False,
+        "word_details": True, "romanize": True, "explain": True, "ocr": True, "transcribe": False,
         "documents": True, "max_targets": 3,
     }
 
@@ -70,4 +70,5 @@ def test_capabilities_for_opensource_engine(client, monkeypatch):
     assert body["tone"] is False
     assert body["alternative_notes"] is False
     assert body["word_details"] is False
+    assert body["explain"] is False
     assert body["ocr"] is False

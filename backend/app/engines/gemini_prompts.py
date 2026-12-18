@@ -82,6 +82,19 @@ or an empty string if there is nothing useful to add.
 
 Return ONLY a JSON object matching the given schema -- no text outside it."""
 
+EXPLAIN_PROMPT = f"""{_NOT_A_CHATBOT}
+
+Explain the sentence to someone who doesn't know its language or culture well. \
+Write everything in the explanation language, in plain, short sentences.
+- meaning: what the sentence really means and how it feels (2 to 3 sentences): \
+its intent, tone and any hidden meaning, not a word-for-word translation.
+- notes: up to 4 items, one per slang word, idiom, saying, cultural reference \
+or word that is easy to misunderstand. Copy the phrase exactly as it appears in \
+the sentence; explain it in one or two sentences. Return an empty list when \
+there is nothing like that.
+
+Return ONLY a JSON object matching the given schema -- no text outside it."""
+
 PARAGRAPHS_PROMPT = f"""{_NOT_A_CHATBOT}
 
 The paragraphs come from one document, possibly in several languages. \

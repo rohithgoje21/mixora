@@ -1,4 +1,4 @@
-"""Text endpoints: translate, romanize, alternatives, words, report."""
+"""Text endpoints: translate, romanize, alternatives, words, explain, report."""
 
 import logging
 
@@ -8,6 +8,8 @@ from app import translator
 from app.models import (
     AlternativesRequest,
     AlternativesResponse,
+    ExplainRequest,
+    ExplainResponse,
     MultiTranslateResponse,
     ReportRequest,
     RomanizeRequest,
@@ -20,6 +22,7 @@ from app.models import (
 from app.romanize import romanize_many
 from app.security import rate_limit, require_app_key
 from app.services.alternatives import get_alternatives
+from app.services.explain import get_explanation
 from app.services.words import get_words
 
 logger = logging.getLogger("mixed-translator")
@@ -65,6 +68,12 @@ def alternatives(body: AlternativesRequest) -> AlternativesResponse:
 def words(body: WordsRequest) -> WordsResponse:
     logger.info("words request: language=%s", body.language)
     return WordsResponse(words=get_words(body))
+
+
+@router.post("/explain", response_model=ExplainResponse, dependencies=guards)
+def explain(body: ExplainRequest) -> ExplainResponse:
+    logger.info("explain request: language=%s", body.language)
+    return get_explanation(body)
 
 
 @router.post("/report", dependencies=guards)

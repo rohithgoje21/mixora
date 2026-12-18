@@ -26,12 +26,17 @@ export type HistoryEntry = {
 
 export type ThemePreference = 'system' | 'light' | 'dark';
 
+// Languages the app's own menus can be shown in.
+export type AppLanguage = 'en' | 'hi' | 'te';
+export type AppLanguageSetting = 'system' | AppLanguage;
+
 export type RomanizedMode = 'under' | 'instead';
 
 export type AppSettings = {
   defaultLanguage: string;
   backendUrlOverride: string | null;
   theme: ThemePreference;
+  appLanguage: AppLanguageSetting;
   // Version 2
   showRomanized: boolean;
   romanizedMode: RomanizedMode;

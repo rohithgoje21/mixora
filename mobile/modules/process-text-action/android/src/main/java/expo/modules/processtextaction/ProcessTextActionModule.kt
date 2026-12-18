@@ -34,9 +34,17 @@ class ProcessTextActionModule : Module() {
     }
   }
 
-  // Never touch MainActivity: only finish the activity opened by PROCESS_TEXT.
+  // Never touch MainActivity: only finish the sheet activity, opened either
+  // by PROCESS_TEXT or by the "Translate copied text" Quick Settings tile.
   private fun processTextActivity(): Activity? {
     val activity = appContext.currentActivity ?: return null
-    return activity.takeIf { it.intent?.action == Intent.ACTION_PROCESS_TEXT }
+    return activity.takeIf { it.intent?.action in SHEET_ACTIONS }
+  }
+
+  companion object {
+    private val SHEET_ACTIONS = setOf(
+      Intent.ACTION_PROCESS_TEXT,
+      "com.rohithgoje.mixora.TRANSLATE_CLIPBOARD"
+    )
   }
 }

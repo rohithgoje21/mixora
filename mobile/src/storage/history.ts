@@ -4,7 +4,8 @@ import type { TranslateResult } from '@/src/api/types';
 import type { ConversationTurn, HistoryEntry } from './types';
 
 const KEY = 'mixed-translator:history';
-const MAX_ENTRIES = 200;
+// Saved (starred) entries never count towards this and are never dropped.
+const MAX_UNSAVED_ENTRIES = 200;
 
 export async function getHistory(): Promise<HistoryEntry[]> {
   const raw = await AsyncStorage.getItem(KEY);
@@ -16,10 +17,14 @@ export async function getHistory(): Promise<HistoryEntry[]> {
   }
 }
 
-async function save(entries: HistoryEntry[]): Promise<HistoryEntry[]> {
-  await AsyncStorage.setItem(KEY, JSON.stringify(entries));
-  return entries;
+export async function saveHistory(entries: HistoryEntry[]): Promise<HistoryEntry[]> {
+  let unsaved = 0;
+  const kept = entries.filter((e) => e.favourite || ++unsaved <= MAX_UNSAVED_ENTRIES);
+  await AsyncStorage.setItem(KEY, JSON.stringify(kept));
+  return kept;
 }
+
+const save = saveHistory;
 
 function newId(): string {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
@@ -27,18 +32,20 @@ function newId(): string {
 
 async function prepend(entry: HistoryEntry): Promise<HistoryEntry[]> {
   const existing = await getHistory();
-  return save([entry, ...existing].slice(0, MAX_ENTRIES));
+  return save([entry, ...existing]);
 }
 
-/** Saves one translation; pass several results for a multi-target translation. */
+/** Saves one translation; pass several results for a multi-target
+ * translation. Returns the new entry's id. */
 export async function addHistoryEntry(entry: {
   inputText: string;
   targetBcp47: string;
   results: TranslateResult[];
-}): Promise<HistoryEntry[]> {
+}): Promise<string> {
   const [first] = entry.results;
-  return prepend({
-    id: newId(),
+  const id = newId();
+  await prepend({
+    id,
     createdAt: new Date().toISOString(),
     kind: 'translation',
     inputText: entry.inputText,
@@ -49,6 +56,7 @@ export async function addHistoryEntry(entry: {
     results: entry.results.length > 1 ? entry.results : undefined,
     favourite: false,
   });
+  return id;
 }
 
 /** Saves a whole conversation as one History entry. */
@@ -82,8 +90,15 @@ export async function deleteHistoryEntry(id: string): Promise<HistoryEntry[]> {
   return save(existing.filter((e) => e.id !== id));
 }
 
-export async function clearHistory(): Promise<void> {
-  await AsyncStorage.removeItem(KEY);
+/** Clears History but keeps saved (starred) entries. */
+export async function clearHistory(): Promise<HistoryEntry[]> {
+  const existing = await getHistory();
+  return save(existing.filter((e) => e.favourite));
+}
+
+export async function setFavourite(id: string, favourite: boolean): Promise<HistoryEntry[]> {
+  const existing = await getHistory();
+  return save(existing.map((e) => (e.id === id ? { ...e, favourite } : e)));
 }
 
 export async function toggleFavourite(id: string): Promise<HistoryEntry[]> {

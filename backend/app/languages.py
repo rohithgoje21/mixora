@@ -60,3 +60,17 @@ NAME_BY_CODE: dict[str, str] = {lang.bcp47.split("-")[0]: lang.name for lang in 
 def is_latin_script(language: str) -> bool:
     lang = LANGUAGES_BY_NAME.get(language)
     return lang is not None and lang.script == "Latin"
+
+
+def typed_in_english_letters(text: str, language: str) -> bool:
+    """True when a language that has its own script (Telugu, Hindi...) was
+    typed in English letters, e.g. "nenu office ki vasthunna" (Tenglish)."""
+
+    lang = LANGUAGES_BY_NAME.get(language)
+    if lang is None or lang.script == "Latin":
+        return False
+    letters = [c for c in text if c.isalpha()]
+    if not letters:
+        return False
+    latin = sum(1 for c in letters if c < "\u0250")  # Basic Latin + Latin-1/Extended
+    return latin / len(letters) >= 0.6

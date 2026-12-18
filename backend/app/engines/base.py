@@ -6,6 +6,8 @@ from abc import ABC, abstractmethod
 
 from pydantic import BaseModel
 
+from app.errors import FeatureUnavailable
+
 
 class EngineSentence(BaseModel):
     original: str
@@ -28,6 +30,11 @@ class EngineWord(BaseModel):
     meaning: str
     part_of_speech: str | None = None
     note: str | None = None
+
+
+class EngineExplanation(BaseModel):
+    meaning: str
+    notes: list[tuple[str, str]]  # (phrase, explanation)
 
 
 # Separate from any engine's own call pool, so a target waiting on its call
@@ -68,6 +75,12 @@ class Engine(ABC):
     def translate_paragraphs(
         self, paragraphs: list[str], target: str, tone: str
     ) -> list[str]: ...
+
+    def explain(
+        self, sentence: str, language: str, explanation_language: str
+    ) -> EngineExplanation:
+        """Meaning, idioms and cultural notes. Only AI engines can do this."""
+        raise FeatureUnavailable("Explanations aren't available on this server.")
 
     def translate_multi(self, text: str, targets: list[str], tone: str) -> list[EngineTranslation]:
         """Split and detect once (with the first target), then translate the

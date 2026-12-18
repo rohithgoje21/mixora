@@ -36,6 +36,8 @@ class SentenceResult(BaseModel):
     detected_language: str
     translation: str
     romanized: str | None = None
+    # The original was typed in English letters (Hinglish, Tenglish...).
+    english_letters: bool = False
 
 
 class TranslateResponse(BaseModel):

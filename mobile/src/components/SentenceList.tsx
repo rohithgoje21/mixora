@@ -22,6 +22,7 @@ type Props = {
   // Hidden when the server doesn't support them.
   onMoreOptions?: (index: number) => void;
   onWordByWord?: (index: number) => void;
+  onExplain?: (index: number) => void;
 };
 
 export function SentenceList({
@@ -35,6 +36,7 @@ export function SentenceList({
   romanizedMode,
   onMoreOptions,
   onWordByWord,
+  onExplain,
 }: Props) {
   const border = useThemeColor({}, 'border');
   const text = useThemeColor({}, 'text');
@@ -77,7 +79,12 @@ export function SentenceList({
 
         return (
           <View key={index} style={[styles.item, { borderColor: border }, faded && styles.faded]}>
-            <LanguageChip language={sentence.detected_language} />
+            <View style={styles.chipRow}>
+              <LanguageChip
+                language={sentence.detected_language}
+                note={sentence.english_letters ? 'English letters' : undefined}
+              />
+            </View>
             <Text style={[styles.original, { color: mutedText }, originalRtl && styles.rtl]}>
               {sentence.original}
             </Text>
@@ -126,6 +133,13 @@ export function SentenceList({
                   onPress={() => onWordByWord(index)}
                 />
               )}
+              {onExplain && (
+                <IconButton
+                  icon="bulb-outline"
+                  label="Explain"
+                  onPress={() => onExplain(index)}
+                />
+              )}
               {onMoreOptions && (
                 <IconButton
                   icon="swap-horizontal-outline"
@@ -145,6 +159,9 @@ const styles = StyleSheet.create({
   item: {
     borderBottomWidth: StyleSheet.hairlineWidth,
     paddingVertical: 14,
+  },
+  chipRow: {
+    flexDirection: 'row',
   },
   faded: {
     opacity: 0.35,

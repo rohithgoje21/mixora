@@ -6,7 +6,7 @@ import { hasReachedDailyLimit, recordTranslation } from '@/src/storage/usage';
 export const MAX_INPUT_LENGTH = 5000;
 
 export type TranslationOutcome =
-  | { status: 'success'; result: TranslateResult; results: TranslateResult[] }
+  | { status: 'success'; result: TranslateResult; results: TranslateResult[]; historyId: string }
   | { status: 'limit-reached' }
   | { status: 'error'; message: string };
 
@@ -33,12 +33,12 @@ export async function translateAndSave(request: {
         ? [await translate(request.text, targets[0], request.backendUrlOverride, options)]
         : (await translateMulti(request.text, targets, request.backendUrlOverride, options)).results;
     await recordTranslation(targets.length);
-    await addHistoryEntry({
+    const historyId = await addHistoryEntry({
       inputText: request.text,
       targetBcp47: request.targetBcp47,
       results,
     });
-    return { status: 'success', result: results[0], results };
+    return { status: 'success', result: results[0], results, historyId };
   } catch (err) {
     return {
       status: 'error',

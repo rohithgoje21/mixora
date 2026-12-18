@@ -13,6 +13,7 @@ export const BASIC_CAPABILITIES: Capabilities = {
   alternative_notes: false,
   word_details: false,
   romanize: false,
+  explain: false,
   ocr: false,
   transcribe: false,
   documents: false,

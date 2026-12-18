@@ -24,6 +24,7 @@ class Capabilities(BaseModel):
     alternative_notes: bool
     word_details: bool
     romanize: bool
+    explain: bool
     ocr: bool
     transcribe: bool
     documents: bool

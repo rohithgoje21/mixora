@@ -89,7 +89,7 @@ def test_translate_returns_the_gemini_shape(client, service):
     assert body["detected_languages"] == ["Spanish", "Telugu"]
     assert body["sentences"][0] == {
         "original": "Hola amigo.", "detected_language": "Spanish",
-        "translation": "<English>Hola amigo.", "romanized": None,
+        "translation": "<English>Hola amigo.", "romanized": None, "english_letters": False,
     }
     assert body["translation"] == "<English>Hola amigo. <English>విజయం."
     # Tone is not sent anywhere: the engine has no tone.

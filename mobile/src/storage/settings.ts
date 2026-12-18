@@ -8,6 +8,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   defaultLanguage: 'English',
   backendUrlOverride: null,
   theme: 'system',
+  appLanguage: 'system',
   showRomanized: false,
   romanizedMode: 'under',
   explanationLanguage: 'English',

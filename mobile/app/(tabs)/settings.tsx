@@ -21,6 +21,8 @@ import { LanguagePickerModal } from '@/src/components/LanguagePickerModal';
 import { useThemeColor } from '@/src/components/Themed';
 import { PRIVACY_POLICY_URL } from '@/src/constants/links';
 import { useThemePreference } from '@/src/hooks/ThemePreferenceContext';
+import { APP_LANGUAGES, setAppLanguage, useT, type AppLanguageSetting } from '@/src/i18n';
+import { BackupError, exportHistory, importHistory } from '@/src/storage/backup';
 import { getSettings, updateSettings } from '@/src/storage/settings';
 import type { RomanizedMode, ThemePreference } from '@/src/storage/types';
 import { checkForUpdateNow, currentVersion, type AvailableUpdate } from '@/src/update/checkForUpdate';
@@ -47,6 +49,8 @@ export default function SettingsScreen() {
   const danger = useThemeColor({}, 'danger');
   const success = useThemeColor({}, 'success');
   const { preference, setPreference } = useThemePreference();
+  const t = useT();
+  const [appLanguage, setAppLanguageState] = useState<AppLanguageSetting>('system');
 
   const [defaultLanguage, setDefaultLanguage] = useState('English');
   const [languages, setLanguages] = useState<Language[]>([]);
@@ -60,10 +64,12 @@ export default function SettingsScreen() {
     'idle' | 'checking' | 'latest' | 'available' | 'fail'
   >('idle');
   const [update, setUpdate] = useState<AvailableUpdate | null>(null);
+  const [backupBusy, setBackupBusy] = useState(false);
 
   useEffect(() => {
     getSettings().then((settings) => {
       setDefaultLanguage(settings.defaultLanguage);
+      setAppLanguageState(settings.appLanguage);
       setExplanationLanguage(settings.explanationLanguage);
       setShowRomanized(settings.showRomanized);
       setRomanizedMode(settings.romanizedMode);
@@ -119,11 +125,74 @@ export default function SettingsScreen() {
     }
   }
 
+  async function handleBackup() {
+    setBackupBusy(true);
+    try {
+      await exportHistory();
+    } catch (err) {
+      Alert.alert(
+        'Couldn’t back up',
+        err instanceof BackupError ? err.message : 'Something went wrong. Please try again.'
+      );
+    } finally {
+      setBackupBusy(false);
+    }
+  }
+
+  async function handleRestore() {
+    setBackupBusy(true);
+    try {
+      const added = await importHistory();
+      if (added !== null) {
+        Alert.alert(
+          'Restored',
+          added === 0
+            ? 'Everything in that backup was already in your History.'
+            : `${added} ${added === 1 ? 'translation was' : 'translations were'} added to your History.`
+        );
+      }
+    } catch (err) {
+      Alert.alert(
+        'Couldn’t restore',
+        err instanceof BackupError ? err.message : 'Something went wrong. Please try again.'
+      );
+    } finally {
+      setBackupBusy(false);
+    }
+  }
+
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: background }]} edges={['top', 'bottom']}>
       <Text style={[styles.heading, { color: text }]}>Settings</Text>
 
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <Section title={t('settings.appLanguage')} mutedColor={mutedText}>
+          <View style={[styles.themeRow, { flexWrap: 'wrap' }]}>
+            {[
+              { value: 'system' as const, label: t('settings.appLanguagePhone') },
+              ...APP_LANGUAGES,
+            ].map((option) => {
+              const isActive = appLanguage === option.value;
+              return (
+                <Pressable
+                  key={option.value}
+                  onPress={() => {
+                    setAppLanguageState(option.value);
+                    setAppLanguage(option.value);
+                  }}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: isActive }}
+                  style={[styles.themeChip, { borderColor: isActive ? tint : border }]}>
+                  <Text style={{ color: isActive ? tint : mutedText, fontWeight: '600' }}>
+                    {option.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+          <Text style={[styles.helper, { color: mutedText }]}>{t('settings.appLanguageHelp')}</Text>
+        </Section>
+
         <Section title="Default target language" mutedColor={mutedText}>
           <Pressable
             onPress={() => setPickerOpen('default')}
@@ -238,6 +307,31 @@ export default function SettingsScreen() {
                 </Pressable>
               );
             })}
+          </View>
+        </Section>
+
+        <Section title="Your data" mutedColor={mutedText}>
+          <Text style={[styles.helper, { color: mutedText, marginTop: 0 }]}>
+            History and saved translations stay on this phone. Keep a backup file (in Drive,
+            Files or email) to move them to a new phone.
+          </Text>
+          <View style={styles.buttonRow}>
+            <Pressable
+              onPress={handleBackup}
+              disabled={backupBusy}
+              accessibilityRole="button"
+              style={[styles.testButton, styles.halfButton, { borderColor: border }]}>
+              <Ionicons name="cloud-upload-outline" size={18} color={tint} />
+              <Text style={{ color: tint, fontWeight: '700' }}>Back up</Text>
+            </Pressable>
+            <Pressable
+              onPress={handleRestore}
+              disabled={backupBusy}
+              accessibilityRole="button"
+              style={[styles.testButton, styles.halfButton, { borderColor: border }]}>
+              <Ionicons name="cloud-download-outline" size={18} color={tint} />
+              <Text style={{ color: tint, fontWeight: '700' }}>Restore</Text>
+            </Pressable>
           </View>
         </Section>
 
@@ -386,6 +480,16 @@ const styles = StyleSheet.create({
     minHeight: 44,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  buttonRow: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+  halfButton: {
+    flex: 1,
+    flexDirection: 'row',
+    gap: 8,
+    paddingHorizontal: 8,
   },
   themeRow: {
     flexDirection: 'row',

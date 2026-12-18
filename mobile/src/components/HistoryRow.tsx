@@ -46,7 +46,7 @@ export function HistoryRow({ entry, onPress, onLongPress, onToggleFavourite }: P
       <Pressable
         onPress={onToggleFavourite}
         accessibilityRole="button"
-        accessibilityLabel={entry.favourite ? 'Remove from favourites' : 'Add to favourites'}
+        accessibilityLabel={entry.favourite ? 'Remove from saved' : 'Save this translation'}
         hitSlop={8}
         style={styles.star}>
         <Ionicons

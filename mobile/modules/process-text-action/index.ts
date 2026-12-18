@@ -5,6 +5,8 @@ export type ProcessTextProps = {
   text: string;
   /** False when the user selected text they were editing (e.g. typing a message). */
   readOnly: boolean;
+  /** Opened from the "Translate copied text" tile: read the clipboard instead. */
+  fromClipboard?: boolean;
 };
 
 declare class NativeProcessTextAction extends NativeModule {

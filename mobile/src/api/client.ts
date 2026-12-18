@@ -3,6 +3,7 @@ import { File } from 'expo-file-system';
 import type {
   Alternative,
   Capabilities,
+  ExplainResult,
   ExtractedDocument,
   ImageTextResult,
   Language,
@@ -203,6 +204,13 @@ export async function getWords(
     baseUrl,
   });
   return result.words;
+}
+
+export function explainSentence(
+  payload: { sentence: string; language: string; explanation_language: string },
+  baseUrl?: string | null
+): Promise<ExplainResult> {
+  return request<ExplainResult>('/explain', { method: 'POST', body: payload, baseUrl });
 }
 
 export function extractImageText(

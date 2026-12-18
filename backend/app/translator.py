@@ -7,7 +7,7 @@ from app.engines.base import Engine, EngineTranslation
 # Re-exported: tests patch `app.translator._client.models.generate_content`.
 from app.engines.gemini_calls import _client  # noqa: F401
 from app.errors import TranslationFailed, TranslationTimedOut  # noqa: F401
-from app.languages import is_latin_script
+from app.languages import is_latin_script, typed_in_english_letters
 from app.models import MultiTranslateResponse, SentenceResult, TranslateResponse
 from app.romanize import romanize as romanize_text
 
@@ -37,6 +37,7 @@ def _to_response(result: EngineTranslation, target: str, romanize: bool) -> Tran
                 detected_language=s.detected_language,
                 translation=s.translation,
                 romanized=roman(s.translation),
+                english_letters=typed_in_english_letters(s.original, s.detected_language),
             )
             for s in result.sentences
         ],

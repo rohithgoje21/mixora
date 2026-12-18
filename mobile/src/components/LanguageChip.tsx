@@ -8,9 +8,11 @@ type Props = {
   onPress?: () => void;
   selected?: boolean;
   dimmed?: boolean;
+  // Shown after the name, e.g. "English letters" for Tenglish.
+  note?: string;
 };
 
-export function LanguageChip({ language, onPress, selected, dimmed }: Props) {
+export function LanguageChip({ language, onPress, selected, dimmed, note }: Props) {
   const scheme = useColorScheme();
   const colors = getLanguageColor(language, scheme);
 
@@ -20,7 +22,9 @@ export function LanguageChip({ language, onPress, selected, dimmed }: Props) {
     <Wrapper
       onPress={onPress}
       accessibilityRole={onPress ? 'button' : undefined}
-      accessibilityLabel={onPress ? `Filter by ${language}` : language}
+      accessibilityLabel={
+        onPress ? `Filter by ${language}` : note ? `${language}, ${note}` : language
+      }
       hitSlop={6}
       style={[
         styles.chip,
@@ -31,6 +35,7 @@ export function LanguageChip({ language, onPress, selected, dimmed }: Props) {
       <View style={[styles.dot, { backgroundColor: colors.dot }]} />
       <Text style={[styles.label, { color: colors.foreground }]} numberOfLines={1}>
         {language}
+        {note ? <Text style={styles.note}> · {note}</Text> : null}
       </Text>
     </Wrapper>
   );
@@ -45,6 +50,7 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     marginRight: 8,
     minHeight: 32,
+    maxWidth: '100%',
   },
   dot: {
     width: 8,
@@ -55,6 +61,10 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 13,
     fontWeight: '600',
+    flexShrink: 1,
+  },
+  note: {
+    fontWeight: '400',
   },
   dimmed: {
     opacity: 0.4,

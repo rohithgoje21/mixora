@@ -1,21 +1,29 @@
-import * as Clipboard from 'expo-clipboard';
-import { useEffect, useEffectEvent, useState } from 'react';
-import { Pressable, Share, StyleSheet, Switch, Text, View } from 'react-native';
+import { Ionicons } from "@expo/vector-icons";
+import * as Clipboard from "expo-clipboard";
+import { useEffect, useEffectEvent, useState } from "react";
+import { Pressable, Share, StyleSheet, Switch, Text, View } from "react-native";
 
-import { reportTranslation, romanize } from '@/src/api/client';
-import type { Alternative, Capabilities, Tone, TranslateResult } from '@/src/api/types';
-import { BASIC_CAPABILITIES } from '@/src/hooks/useCapabilities';
-import { isLatinScriptLanguage, isRtlLanguage } from '@/src/constants/rtl';
-import { getSettings, updateSettings } from '@/src/storage/settings';
-import type { RomanizedMode } from '@/src/storage/types';
-import { hasVoiceFor, speakText, stopSpeaking } from '@/src/utils/speech';
-import { AlternativesSheet } from './AlternativesSheet';
-import { DetectedLanguagesRow } from './DetectedLanguagesRow';
-import { IconButton } from './IconButton';
-import { ReportModal } from './ReportModal';
-import { SentenceList } from './SentenceList';
-import { useThemeColor } from './Themed';
-import { WordsSheet } from './WordsSheet';
+import { reportTranslation, romanize } from "@/src/api/client";
+import type {
+  Alternative,
+  Capabilities,
+  Tone,
+  TranslateResult,
+} from "@/src/api/types";
+import { BASIC_CAPABILITIES } from "@/src/hooks/useCapabilities";
+import { isLatinScriptLanguage, isRtlLanguage } from "@/src/constants/rtl";
+import { setFavourite } from "@/src/storage/history";
+import { getSettings, updateSettings } from "@/src/storage/settings";
+import type { RomanizedMode } from "@/src/storage/types";
+import { hasVoiceFor, speakText, stopSpeaking } from "@/src/utils/speech";
+import { AlternativesSheet } from "./AlternativesSheet";
+import { DetectedLanguagesRow } from "./DetectedLanguagesRow";
+import { ExplainSheet } from "./ExplainSheet";
+import { IconButton } from "./IconButton";
+import { ReportModal } from "./ReportModal";
+import { SentenceList } from "./SentenceList";
+import { useThemeColor } from "./Themed";
+import { WordsSheet } from "./WordsSheet";
 
 type Props = {
   // Give the card a `key` that changes with each new translation, so its
@@ -26,30 +34,36 @@ type Props = {
   backendUrlOverride?: string | null;
   capabilities?: Capabilities;
   tone?: Tone;
+  // The History entry this result was saved as: shows the Save star.
+  historyId?: string;
+  initiallySaved?: boolean;
+  onSavedChange?: (saved: boolean) => void;
 };
 
-type DisplayMode = 'full' | 'sentences';
+type DisplayMode = "full" | "sentences";
 
 /** Swaps one sentence's translation for a picked alternative, in the
  * sentence list and in the full translation. */
 function withAlternative(
   result: TranslateResult,
   index: number,
-  alt: Alternative
+  alt: Alternative,
 ): TranslateResult {
   const old = result.sentences[index];
   const sentences = result.sentences.map((s, i) =>
-    i === index ? { ...s, translation: alt.translation, romanized: alt.romanized ?? null } : s
+    i === index
+      ? { ...s, translation: alt.translation, romanized: alt.romanized ?? null }
+      : s,
   );
   const translation = result.translation.includes(old.translation)
     ? result.translation.replace(old.translation, () => alt.translation)
-    : sentences.map((s) => s.translation).join(' ');
+    : sentences.map((s) => s.translation).join(" ");
   let romanized = result.romanized;
   if (romanized) {
     romanized =
       old.romanized && alt.romanized && romanized.includes(old.romanized)
         ? romanized.replace(old.romanized, () => alt.romanized as string)
-        : sentences.map((s) => s.romanized ?? '').join(' ');
+        : sentences.map((s) => s.romanized ?? "").join(" ");
   }
   return { ...result, sentences, translation, romanized };
 }
@@ -60,16 +74,19 @@ export function ResultCard({
   inputText,
   backendUrlOverride,
   capabilities = BASIC_CAPABILITIES,
-  tone = 'natural',
+  tone = "natural",
+  historyId,
+  initiallySaved = false,
+  onSavedChange,
 }: Props) {
-  const card = useThemeColor({}, 'card');
-  const border = useThemeColor({}, 'border');
-  const tint = useThemeColor({}, 'tint');
-  const text = useThemeColor({}, 'text');
-  const mutedText = useThemeColor({}, 'mutedText');
+  const card = useThemeColor({}, "card");
+  const border = useThemeColor({}, "border");
+  const tint = useThemeColor({}, "tint");
+  const text = useThemeColor({}, "text");
+  const mutedText = useThemeColor({}, "mutedText");
 
   const [current, setCurrent] = useState(result);
-  const [view, setView] = useState<DisplayMode>('full');
+  const [view, setView] = useState<DisplayMode>("full");
   const [highlighted, setHighlighted] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [speaking, setSpeaking] = useState(false);
@@ -77,10 +94,12 @@ export function ResultCard({
   const [reportOpen, setReportOpen] = useState(false);
   const [voiceAvailable, setVoiceAvailable] = useState(true);
   const [showRomanized, setShowRomanized] = useState(false);
-  const [romanizedMode, setRomanizedMode] = useState<RomanizedMode>('under');
-  const [explanationLanguage, setExplanationLanguage] = useState('English');
+  const [romanizedMode, setRomanizedMode] = useState<RomanizedMode>("under");
+  const [explanationLanguage, setExplanationLanguage] = useState("English");
   const [alternativesFor, setAlternativesFor] = useState<number | null>(null);
   const [wordsFor, setWordsFor] = useState<number | null>(null);
+  const [explainFor, setExplainFor] = useState<number | null>(null);
+  const [saved, setSaved] = useState(initiallySaved);
 
   const target = current.target_language;
   const rtl = isRtlLanguage(target);
@@ -108,7 +127,7 @@ export function ResultCard({
   const missingRomanized = useEffectEvent(() =>
     current.romanized
       ? null
-      : [current.translation, ...current.sentences.map((s) => s.translation)]
+      : [current.translation, ...current.sentences.map((s) => s.translation)],
   );
 
   useEffect(() => {
@@ -122,17 +141,23 @@ export function ResultCard({
         setCurrent((prev) => ({
           ...prev,
           romanized: full,
-          sentences: prev.sentences.map((s, i) => ({ ...s, romanized: perSentence[i] ?? null })),
+          sentences: prev.sentences.map((s, i) => ({
+            ...s,
+            romanized: perSentence[i] ?? null,
+          })),
         }));
       })
-      .catch(() => active && setVoiceWarning("Couldn't show English letters right now."));
+      .catch(
+        () =>
+          active && setVoiceWarning("Couldn't show English letters right now."),
+      );
     return () => {
       active = false;
     };
   }, [romanizedVisible, target, backendUrlOverride]);
 
   const shownText =
-    romanizedVisible && romanizedMode === 'instead' && current.romanized
+    romanizedVisible && romanizedMode === "instead" && current.romanized
       ? current.romanized
       : current.translation;
 
@@ -162,8 +187,11 @@ export function ResultCard({
       return;
     }
     // Always the native script, so pronunciation stays right.
-    const spoken = await speakText(current.translation, targetBcp47, target, () =>
-      setSpeaking(false)
+    const spoken = await speakText(
+      current.translation,
+      targetBcp47,
+      target,
+      () => setSpeaking(false),
     );
     if (!spoken.ok) {
       setVoiceWarning(spoken.message);
@@ -172,49 +200,107 @@ export function ResultCard({
     setSpeaking(true);
   }
 
+  async function toggleSaved() {
+    if (!historyId) return;
+    const next = !saved;
+    setSaved(next);
+    onSavedChange?.(next);
+    await setFavourite(historyId, next);
+  }
+
   function handleSelectLanguage(language: string | null) {
     setHighlighted(language);
-    if (language !== null) setView('sentences');
+    if (language !== null) setView("sentences");
   }
 
   const alternativesSentence =
-    alternativesFor !== null ? current.sentences[alternativesFor] ?? null : null;
-  const wordsSentence = wordsFor !== null ? current.sentences[wordsFor]?.translation ?? null : null;
+    alternativesFor !== null
+      ? (current.sentences[alternativesFor] ?? null)
+      : null;
+  const wordsSentence =
+    wordsFor !== null
+      ? (current.sentences[wordsFor]?.translation ?? null)
+      : null;
+  const explainSentence =
+    explainFor !== null ? (current.sentences[explainFor] ?? null) : null;
+  const englishLetterLanguages = current.sentences
+    .filter((s) => s.english_letters)
+    .map((s) => s.detected_language);
 
   return (
     <View style={[styles.card, { backgroundColor: card, borderColor: border }]}>
-      <View style={styles.tabs}>
-        <Pressable
-          onPress={() => setView('full')}
-          accessibilityRole="tab"
-          accessibilityState={{ selected: view === 'full' }}
-          style={[styles.tab, view === 'full' && { borderColor: tint }]}>
-          <Text style={[styles.tabLabel, { color: view === 'full' ? tint : mutedText }]}>
-            Full text
-          </Text>
-        </Pressable>
-        <Pressable
-          onPress={() => setView('sentences')}
-          accessibilityRole="tab"
-          accessibilityState={{ selected: view === 'sentences' }}
-          style={[styles.tab, view === 'sentences' && { borderColor: tint }]}>
-          <Text style={[styles.tabLabel, { color: view === 'sentences' ? tint : mutedText }]}>
-            Sentence by sentence
-          </Text>
-        </Pressable>
+      <View style={styles.topRow}>
+        <View style={styles.tabs}>
+          <Pressable
+            onPress={() => setView("full")}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: view === "full" }}
+            style={[styles.tab, view === "full" && { borderColor: tint }]}
+          >
+            <Text
+              style={[
+                styles.tabLabel,
+                { color: view === "full" ? tint : mutedText },
+              ]}
+            >
+              Full text
+            </Text>
+          </Pressable>
+          <Pressable
+            onPress={() => setView("sentences")}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: view === "sentences" }}
+            style={[styles.tab, view === "sentences" && { borderColor: tint }]}
+          >
+            <Text
+              style={[
+                styles.tabLabel,
+                { color: view === "sentences" ? tint : mutedText },
+              ]}
+            >
+              Sentence by sentence
+            </Text>
+          </Pressable>
+        </View>
+        {historyId && (
+          <Pressable
+            onPress={toggleSaved}
+            accessibilityRole="button"
+            accessibilityLabel={
+              saved ? "Remove from saved" : "Save this translation"
+            }
+            accessibilityState={{ selected: saved }}
+            hitSlop={8}
+            style={styles.star}
+          >
+            <Ionicons
+              name={saved ? "star" : "star-outline"}
+              size={22}
+              color={saved ? tint : mutedText}
+            />
+          </Pressable>
+        )}
       </View>
 
       <DetectedLanguagesRow
         languages={current.detected_languages}
         selected={highlighted}
         onSelect={handleSelectLanguage}
+        englishLetters={englishLetterLanguages}
       />
 
       <View style={styles.content}>
-        {view === 'full' ? (
+        {view === "full" ? (
           <View>
-            {!(romanizedVisible && romanizedMode === 'instead' && current.romanized) && (
-              <Text selectable style={[styles.fullText, { color: text }, rtl && styles.rtl]}>
+            {!(
+              romanizedVisible &&
+              romanizedMode === "instead" &&
+              current.romanized
+            ) && (
+              <Text
+                selectable
+                style={[styles.fullText, { color: text }, rtl && styles.rtl]}
+              >
                 {current.translation}
               </Text>
             )}
@@ -222,10 +308,11 @@ export function ResultCard({
               <Text
                 selectable
                 style={
-                  romanizedMode === 'instead'
+                  romanizedMode === "instead"
                     ? [styles.fullText, { color: text }]
                     : [styles.romanized, { color: mutedText }]
-                }>
+                }
+              >
                 {current.romanized}
               </Text>
             ) : null}
@@ -240,13 +327,18 @@ export function ResultCard({
             canSpeak={voiceAvailable}
             showRomanized={romanizedVisible}
             romanizedMode={romanizedMode}
-            onMoreOptions={capabilities.alternatives ? setAlternativesFor : undefined}
-            onWordByWord={capabilities.engine !== 'unknown' ? setWordsFor : undefined}
+            onMoreOptions={
+              capabilities.alternatives ? setAlternativesFor : undefined
+            }
+            onWordByWord={
+              capabilities.engine !== "unknown" ? setWordsFor : undefined
+            }
+            onExplain={capabilities.explain ? setExplainFor : undefined}
           />
         )}
       </View>
 
-      {view === 'sentences' && capabilities.engine !== 'unknown' && (
+      {view === "sentences" && capabilities.engine !== "unknown" && (
         <Text style={[styles.hint, { color: mutedText }]}>
           Tap a translated sentence to see each word&apos;s meaning.
         </Text>
@@ -254,7 +346,9 @@ export function ResultCard({
 
       {canRomanize && (
         <View style={[styles.toggleRow, { borderColor: border }]}>
-          <Text style={[styles.toggleLabel, { color: text }]}>Show in English letters</Text>
+          <Text style={[styles.toggleLabel, { color: text }]}>
+            Show in English letters
+          </Text>
           <Switch
             value={showRomanized}
             onValueChange={toggleRomanized}
@@ -265,27 +359,39 @@ export function ResultCard({
 
       {!voiceAvailable && (
         <Text style={[styles.warning, { color: mutedText }]}>
-          No {target} voice on this phone, so Read aloud is hidden. You can add one in your
-          phone&apos;s text-to-speech settings.
+          No {target} voice on this phone, so Read aloud is hidden. You can add
+          one in your phone&apos;s text-to-speech settings.
         </Text>
       )}
-      {voiceWarning && <Text style={[styles.warning, { color: mutedText }]}>{voiceWarning}</Text>}
+      {voiceWarning && (
+        <Text style={[styles.warning, { color: mutedText }]}>
+          {voiceWarning}
+        </Text>
+      )}
 
       <View style={[styles.actions, { borderColor: border }]}>
         <IconButton
-          icon={copied ? 'checkmark' : 'copy-outline'}
-          label={copied ? 'Copied' : 'Copy'}
+          icon={copied ? "checkmark" : "copy-outline"}
+          label={copied ? "Copied" : "Copy"}
           onPress={handleCopy}
         />
-        <IconButton icon="share-social-outline" label="Share" onPress={handleShare} />
+        <IconButton
+          icon="share-social-outline"
+          label="Share"
+          onPress={handleShare}
+        />
         {voiceAvailable && (
           <IconButton
-            icon={speaking ? 'stop-circle-outline' : 'volume-high-outline'}
-            label={speaking ? 'Stop' : 'Read aloud'}
+            icon={speaking ? "stop-circle-outline" : "volume-high-outline"}
+            label={speaking ? "Stop" : "Read aloud"}
             onPress={handleSpeak}
           />
         )}
-        <IconButton icon="flag-outline" label="Report" onPress={() => setReportOpen(true)} />
+        <IconButton
+          icon="flag-outline"
+          label="Report"
+          onPress={() => setReportOpen(true)}
+        />
       </View>
 
       <AlternativesSheet
@@ -295,7 +401,8 @@ export function ResultCard({
         showRomanized={romanizedVisible}
         backendUrlOverride={backendUrlOverride}
         onPick={(alt) => {
-          if (alternativesFor !== null) setCurrent((prev) => withAlternative(prev, alternativesFor, alt));
+          if (alternativesFor !== null)
+            setCurrent((prev) => withAlternative(prev, alternativesFor, alt));
           setAlternativesFor(null);
         }}
         onClose={() => setAlternativesFor(null)}
@@ -311,6 +418,14 @@ export function ResultCard({
         onClose={() => setWordsFor(null)}
       />
 
+      <ExplainSheet
+        sentence={explainSentence?.original ?? null}
+        language={explainSentence?.detected_language ?? ""}
+        explanationLanguage={explanationLanguage}
+        backendUrlOverride={backendUrlOverride}
+        onClose={() => setExplainFor(null)}
+      />
+
       <ReportModal
         visible={reportOpen}
         onClose={() => setReportOpen(false)}
@@ -322,7 +437,7 @@ export function ResultCard({
               translation: current.translation,
               reason,
             },
-            backendUrlOverride
+            backendUrlOverride,
           )
         }
       />
@@ -336,24 +451,35 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     padding: 16,
     marginTop: 16,
-    overflow: 'hidden',
+    overflow: "hidden",
+  },
+  topRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
   },
   tabs: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+    flex: 1,
+    flexDirection: "row",
+    flexWrap: "wrap",
     gap: 8,
+  },
+  star: {
+    minWidth: 44,
+    minHeight: 44,
+    alignItems: "flex-end",
+    justifyContent: "center",
   },
   tab: {
     borderBottomWidth: 2,
-    borderColor: 'transparent',
+    borderColor: "transparent",
     paddingBottom: 8,
     marginRight: 8,
     minHeight: 44,
-    justifyContent: 'flex-end',
+    justifyContent: "flex-end",
   },
   tabLabel: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: "700",
   },
   content: {
     marginTop: 12,
@@ -365,21 +491,21 @@ const styles = StyleSheet.create({
   romanized: {
     fontSize: 15,
     lineHeight: 22,
-    fontStyle: 'italic',
+    fontStyle: "italic",
     marginTop: 8,
   },
   rtl: {
-    writingDirection: 'rtl',
-    textAlign: 'right',
+    writingDirection: "rtl",
+    textAlign: "right",
   },
   hint: {
     fontSize: 12,
     marginTop: 8,
   },
   toggleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     marginTop: 12,
     paddingTop: 8,
     borderTopWidth: StyleSheet.hairlineWidth,
@@ -387,16 +513,16 @@ const styles = StyleSheet.create({
   },
   toggleLabel: {
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: "600",
   },
   warning: {
     fontSize: 12,
     marginTop: 8,
   },
   actions: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
     rowGap: 8,
     marginTop: 16,
     borderTopWidth: StyleSheet.hairlineWidth,

@@ -18,6 +18,8 @@ export type SentenceResult = {
   detected_language: string;
   translation: string;
   romanized?: string | null;
+  // Typed in English letters (Hinglish, Tenglish...). Missing from older servers.
+  english_letters?: boolean;
 };
 
 export type TranslateResult = {
@@ -39,6 +41,8 @@ export type Capabilities = {
   alternative_notes: boolean;
   word_details: boolean;
   romanize: boolean;
+  // Missing from older servers: treat as false.
+  explain?: boolean;
   ocr: boolean;
   transcribe: boolean;
   documents: boolean;
@@ -57,6 +61,11 @@ export type WordInfo = {
   meaning: string;
   part_of_speech: string | null;
   note: string | null;
+};
+
+export type ExplainResult = {
+  meaning: string;
+  notes: { phrase: string; explanation: string }[];
 };
 
 export type ImageTextResult = {

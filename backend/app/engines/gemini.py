@@ -8,6 +8,7 @@ from app.engines import gemini_prompts as prompts
 from app.engines.base import (
     Engine,
     EngineAlternative,
+    EngineExplanation,
     EngineSentence,
     EngineTranslation,
     EngineWord,
@@ -41,6 +42,16 @@ class _WordsReply(BaseModel):
     words: list[_WordItem]
 
 
+class _ExplainNote(BaseModel):
+    phrase: str
+    explanation: str
+
+
+class _ExplainReply(BaseModel):
+    meaning: str
+    notes: list[_ExplainNote]
+
+
 class _ParagraphsReply(BaseModel):
     translations: list[str]
 
@@ -61,6 +72,7 @@ class GeminiEngine(Engine):
         "alternative_notes": True,
         "word_details": True,
         "romanize": True,
+        "explain": True,
     }
 
     def translate(self, text: str, target: str, tone: str) -> EngineTranslation:
@@ -130,6 +142,21 @@ class GeminiEngine(Engine):
             )
             for item in reply.words
         ]
+
+    def explain(
+        self, sentence: str, language: str, explanation_language: str
+    ) -> EngineExplanation:
+        contents = (
+            f"Sentence language: {language}\nExplanation language: {explanation_language}\n\n"
+            f"<sentence>\n{sentence}\n</sentence>"
+        )
+        reply = ask(contents, prompts.EXPLAIN_PROMPT, _ExplainReply, max_tokens=2000)
+        notes = [
+            (n.phrase.strip(), n.explanation.strip())
+            for n in reply.notes
+            if n.phrase.strip() and n.explanation.strip()
+        ]
+        return EngineExplanation(meaning=reply.meaning.strip(), notes=notes[:4])
 
     def translate_paragraphs(self, paragraphs: list[str], target: str, tone: str) -> list[str]:
         numbered = [{"n": i + 1, "paragraph": p} for i, p in enumerate(paragraphs)]

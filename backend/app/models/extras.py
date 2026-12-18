@@ -27,6 +27,27 @@ class AlternativesResponse(BaseModel):
     alternatives: list[Alternative]
 
 
+class ExplainRequest(BaseModel):
+    sentence: str = Field(min_length=1, max_length=2000)
+    language: str = Field(min_length=1, max_length=60)  # as detected; may be unsupported
+    explanation_language: str = "English"
+
+    @field_validator("explanation_language")
+    @classmethod
+    def _known_language(cls, value: str) -> str:
+        return check_supported_language(value)
+
+
+class ExplainNote(BaseModel):
+    phrase: str
+    explanation: str
+
+
+class ExplainResponse(BaseModel):
+    meaning: str
+    notes: list[ExplainNote]
+
+
 class WordsRequest(BaseModel):
     sentence: str = Field(min_length=1, max_length=1000)
     language: str

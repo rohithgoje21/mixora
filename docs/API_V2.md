@@ -51,14 +51,14 @@ What this server and engine support. The app hides anything that is
 ```json
 {"engine": "gemini", "tone": true, "alternatives": true,
  "alternative_notes": true, "word_details": true, "romanize": true,
- "ocr": true, "transcribe": false, "documents": true, "max_targets": 3}
+ "explain": true, "ocr": true, "transcribe": false, "documents": true, "max_targets": 3}
 ```
 
 - `transcribe` is true only if Whisper is enabled (`WHISPER_ENABLED`) and
   its model loaded.
 - `ocr` is true only if the `tesseract` binary is found.
-- For the open-source engine: `tone`, `alternative_notes` and
-  `word_details` are false; `alternatives` and `romanize` are true
+- For the open-source engine: `tone`, `alternative_notes`,
+  `word_details` and `explain` are false; `alternatives` and `romanize` are true
   (alternatives are the model's other beam-search results).
 
 ## POST /translate
@@ -81,7 +81,8 @@ Single-target response:
 ```json
 {"target_language": "Telugu",
  "sentences": [{"original": "...", "detected_language": "Spanish",
-                "translation": "...", "romanized": "vijayam ..."}],
+                "translation": "...", "romanized": "vijayam ...",
+                "english_letters": false}],
  "translation": "...", "romanized": "...",
  "detected_languages": ["Spanish"]}
 ```
@@ -89,6 +90,10 @@ Single-target response:
 - `romanized` (on each sentence and on the whole) is null unless
   `romanize` is true **and** the target language is not written in Latin
   script.
+- `english_letters` is true when the original sentence is a language with
+  its own script typed in English letters (Hinglish, Tenglish...: "nenu
+  late avtha" detected as Telugu). Worked out by the backend from the
+  letters used, so it works with every engine.
 
 Multi-target response:
 
@@ -148,6 +153,26 @@ result is already on screen.
 - `part_of_speech` and `note` are null for the open-source engine.
 - Results are cached in memory, keyed by (sentence, language,
   explanation_language).
+
+## POST /explain
+
+```json
+{"sentence": "<an original sentence>", "language": "English",
+ "explanation_language": "English"}
+```
+
+```json
+{"meaning": "They mean the exam was very easy.",
+ "notes": [{"phrase": "piece of cake",
+            "explanation": "An idiom for something very easy."}]}
+```
+
+- `language` is the sentence's detected language (any name).
+- `explanation_language` must be a supported language (default English).
+- `notes`: up to 4 slang words, idioms or cultural references; may be
+  empty.
+- 503 when the engine can't explain (`explain` false in /capabilities).
+- Results are cached in memory.
 
 ## POST /translate-image (multipart/form-data)
 

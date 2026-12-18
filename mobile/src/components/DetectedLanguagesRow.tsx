@@ -7,9 +7,11 @@ type Props = {
   languages: string[];
   selected: string | null;
   onSelect: (language: string | null) => void;
+  // Languages that were typed in English letters (Hinglish, Tenglish...).
+  englishLetters?: string[];
 };
 
-export function DetectedLanguagesRow({ languages, selected, onSelect }: Props) {
+export function DetectedLanguagesRow({ languages, selected, onSelect, englishLetters }: Props) {
   const mutedText = useThemeColor({}, 'mutedText');
 
   if (languages.length === 0) return null;
@@ -24,6 +26,7 @@ export function DetectedLanguagesRow({ languages, selected, onSelect }: Props) {
             language={language}
             selected={selected === language}
             dimmed={selected !== null && selected !== language}
+            note={englishLetters?.includes(language) ? 'English letters' : undefined}
             onPress={() => onSelect(selected === language ? null : language)}
           />
         ))}
