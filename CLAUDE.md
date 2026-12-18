@@ -160,7 +160,7 @@ Use this paragraph to test every step. It has 10 languages.
 | 11 | Document translation (PDF/DOCX/TXT) | Nice-to-have | No | done (device-tested 2026-12-18) |
 | 12 | Conversation mode | Nice-to-have | Yes | done (device-tested 2026-12-18) |
 | 13 | Self-hosted open-source engine (Play Integrity skipped: not on Play) | Release | Yes | built (`engine/`, `docs/SELF_HOSTING.md`); Opus-MT path tested end-to-end in Docker; IndicTrans2/IndicXlit converters untested (need HF_TOKEN) |
-| 14 | Release Version 2 (GitHub Releases, not Google Play) | Release | Yes | prepared (`docs/RELEASE_V2.md`); not released |
+| 14 | Release Version 2 (GitHub Releases, not Google Play) | Release | Yes | released 2026-12-18 as `v2.0.0` (backend on Render: mixora-backend-l7ld.onrender.com) |
 
 Update the Status column as each step finishes.
 
@@ -254,6 +254,10 @@ and `@sentry/react-native`) require compileSdk 37+.
   data) at most once a day and shows a banner on the Translate tab. Release
   tags must be `v` + `app.json` version. It is skipped in `__DEV__`, and
   Settings > Check for updates always asks.
+- **Release builds:** `SENTRY_DISABLE_AUTO_UPLOAD=true` in the release
+  profiles, because the Sentry Gradle step otherwise tries to upload source
+  maps to sentry.io (we use GlitchTip) and fails the build. `APP_KEY` comes
+  from the EAS `production` environment (sensitive), not `eas.json`.
 - **Permissions:** CAMERA and RECORD_AUDIO only (plus INTERNET,
   MODIFY_AUDIO_SETTINGS, VIBRATE). Storage, overlay and background-audio
   permissions are blocked in `app.json`.

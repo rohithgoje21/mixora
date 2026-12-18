@@ -23,7 +23,8 @@
       "environment": "production",
       "env": {
         "EXPO_PUBLIC_API_URL": "https://mixora-backend-l7ld.onrender.com",
-        "EXPO_PUBLIC_GLITCHTIP_DSN": "https://5d8b55b88c9d4916b4a0d7099334f00c@app.glitchtip.com/30763"
+        "EXPO_PUBLIC_GLITCHTIP_DSN": "https://5d8b55b88c9d4916b4a0d7099334f00c@app.glitchtip.com/30763",
+        "SENTRY_DISABLE_AUTO_UPLOAD": "true"
       }
     },
     "production": {
@@ -34,7 +35,8 @@
       "environment": "production",
       "env": {
         "EXPO_PUBLIC_API_URL": "https://mixora-backend-l7ld.onrender.com",
-        "EXPO_PUBLIC_GLITCHTIP_DSN": "https://5d8b55b88c9d4916b4a0d7099334f00c@app.glitchtip.com/30763"
+        "EXPO_PUBLIC_GLITCHTIP_DSN": "https://5d8b55b88c9d4916b4a0d7099334f00c@app.glitchtip.com/30763",
+        "SENTRY_DISABLE_AUTO_UPLOAD": "true"
       }
     },
     "production-arm64": {
@@ -46,7 +48,8 @@
       "env": {
         "EXPO_PUBLIC_API_URL": "https://mixora-backend-l7ld.onrender.com",
         "EXPO_PUBLIC_GLITCHTIP_DSN": "https://5d8b55b88c9d4916b4a0d7099334f00c@app.glitchtip.com/30763",
-        "ORG_GRADLE_PROJECT_reactNativeArchitectures": "arm64-v8a"
+        "ORG_GRADLE_PROJECT_reactNativeArchitectures": "arm64-v8a",
+        "SENTRY_DISABLE_AUTO_UPLOAD": "true"
       }
     },
     "production-armv7": {
@@ -58,7 +61,8 @@
       "env": {
         "EXPO_PUBLIC_API_URL": "https://mixora-backend-l7ld.onrender.com",
         "EXPO_PUBLIC_GLITCHTIP_DSN": "https://5d8b55b88c9d4916b4a0d7099334f00c@app.glitchtip.com/30763",
-        "ORG_GRADLE_PROJECT_reactNativeArchitectures": "armeabi-v7a"
+        "ORG_GRADLE_PROJECT_reactNativeArchitectures": "armeabi-v7a",
+        "SENTRY_DISABLE_AUTO_UPLOAD": "true"
       }
     }
   },
