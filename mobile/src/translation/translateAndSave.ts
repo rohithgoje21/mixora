@@ -1,5 +1,6 @@
 import { ApiError, translate, translateMulti } from '@/src/api/client';
 import type { Tone, TranslateResult } from '@/src/api/types';
+import { t } from '@/src/i18n';
 import { addHistoryEntry } from '@/src/storage/history';
 import { hasReachedDailyLimit, recordTranslation } from '@/src/storage/usage';
 
@@ -42,7 +43,7 @@ export async function translateAndSave(request: {
   } catch (err) {
     return {
       status: 'error',
-      message: err instanceof ApiError ? err.message : 'Something went wrong.',
+      message: err instanceof ApiError ? err.message : t('common.somethingWrong'),
     };
   }
 }

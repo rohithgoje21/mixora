@@ -1,5 +1,6 @@
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { useT } from '@/src/i18n';
 import { useThemeColor } from './Themed';
 import { LanguageChip } from './LanguageChip';
 
@@ -12,13 +13,14 @@ type Props = {
 };
 
 export function DetectedLanguagesRow({ languages, selected, onSelect, englishLetters }: Props) {
+  const t = useT();
   const mutedText = useThemeColor({}, 'mutedText');
 
   if (languages.length === 0) return null;
 
   return (
     <View style={styles.container}>
-      <Text style={[styles.heading, { color: mutedText }]}>Detected languages</Text>
+      <Text style={[styles.heading, { color: mutedText }]}>{t('results.detectedLanguages')}</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false}>
         {languages.map((language) => (
           <LanguageChip
@@ -26,7 +28,7 @@ export function DetectedLanguagesRow({ languages, selected, onSelect, englishLet
             language={language}
             selected={selected === language}
             dimmed={selected !== null && selected !== language}
-            note={englishLetters?.includes(language) ? 'English letters' : undefined}
+            note={englishLetters?.includes(language) ? t('results.englishLetters') : undefined}
             onPress={() => onSelect(selected === language ? null : language)}
           />
         ))}

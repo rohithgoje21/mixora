@@ -12,6 +12,7 @@ import { useThemeColor } from '@/src/components/Themed';
 import { ConversationHalf, type HalfMessage } from '@/src/conversation/ConversationHalf';
 import { otherSide, type Side } from '@/src/conversation/sides';
 import { useCapabilities } from '@/src/hooks/useCapabilities';
+import { t as translateNow, useT } from '@/src/i18n';
 import { addConversationEntry } from '@/src/storage/history';
 import { DEFAULT_SETTINGS, getSettings, updateSettings } from '@/src/storage/settings';
 import type { ConversationTurn } from '@/src/storage/types';
@@ -26,6 +27,7 @@ type Languages = { top: string; bottom: string };
 
 export default function ConversationScreen() {
   useKeepAwake();
+  const t = useT();
   const background = useThemeColor({}, 'background');
   const text = useThemeColor({}, 'text');
   const mutedText = useThemeColor({}, 'mutedText');
@@ -66,7 +68,7 @@ export default function ConversationScreen() {
       } catch (err) {
         if (alive) {
           setLoadError(
-            err instanceof ApiError ? err.message : 'Could not load languages. Please try again.'
+            err instanceof ApiError ? err.message : translateNow('conversation.loadFailed')
           );
         }
       }
@@ -107,7 +109,7 @@ export default function ConversationScreen() {
     try {
       if (await hasReachedDailyLimit(1)) {
         setMessage(side, {
-          text: `You’ve reached today’s limit of ${DAILY_LIMIT} translations. Please try again tomorrow.`,
+          text: t('screens.limitReached', { limit: DAILY_LIMIT }),
           isError: true,
         });
         return;
@@ -128,7 +130,7 @@ export default function ConversationScreen() {
     } catch (err) {
       if (gen !== generation.current) return;
       setMessage(side, {
-        text: err instanceof ApiError ? err.message : 'Something went wrong. Please try again.',
+        text: err instanceof ApiError ? err.message : t('common.somethingWrong'),
         isError: true,
       });
     } finally {
@@ -171,10 +173,10 @@ export default function ConversationScreen() {
     try {
       await addConversationEntry(turns, langs);
       setSaved(true);
-      setNotice('Saved to History');
+      setNotice(t('conversation.savedToHistory'));
       return true;
     } catch {
-      setNotice('Could not save. Please try again.');
+      setNotice(t('conversation.saveFailed'));
       return false;
     }
   }
@@ -191,9 +193,9 @@ export default function ConversationScreen() {
   }
 
   function handleClear() {
-    Alert.alert('Clear conversation?', 'This removes every message from the screen.', [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Clear', style: 'destructive', onPress: clearConversation },
+    Alert.alert(t('conversation.clearTitle'), t('conversation.clearMessage'), [
+      { text: t('common.cancel'), style: 'cancel' },
+      { text: t('conversation.clear'), style: 'destructive', onPress: clearConversation },
     ]);
   }
 
@@ -209,15 +211,15 @@ export default function ConversationScreen() {
       leave();
       return;
     }
-    Alert.alert('Leave conversation?', 'This conversation hasn’t been saved.', [
-      { text: 'Stay', style: 'cancel' },
+    Alert.alert(t('conversation.leaveTitle'), t('conversation.leaveMessage'), [
+      { text: t('conversation.stay'), style: 'cancel' },
       {
-        text: 'Save and leave',
+        text: t('conversation.saveAndLeave'),
         onPress: async () => {
           if (await saveConversation()) leave();
         },
       },
-      { text: 'Leave', style: 'destructive', onPress: leave },
+      { text: t('conversation.leave'), style: 'destructive', onPress: leave },
     ]);
   }
 
@@ -253,7 +255,7 @@ export default function ConversationScreen() {
         <Pressable
           onPress={handleClose}
           accessibilityRole="button"
-          accessibilityLabel="Close conversation"
+          accessibilityLabel={t('conversation.closeA11y')}
           style={styles.barButton}
           hitSlop={4}>
           <Ionicons name="close" size={24} color={text} />
@@ -262,27 +264,27 @@ export default function ConversationScreen() {
           style={[styles.barTitle, { color: notice ? tint : mutedText }]}
           numberOfLines={1}
           accessibilityLiveRegion="polite">
-          {notice ?? 'Conversation'}
+          {notice ?? t('conversation.title')}
         </Text>
         <Pressable
           onPress={() => void saveConversation()}
           disabled={!canSave}
           accessibilityRole="button"
-          accessibilityLabel="Save conversation to History"
+          accessibilityLabel={t('conversation.saveA11y')}
           accessibilityState={{ disabled: !canSave }}
           style={[styles.barButton, styles.barTextButton, !canSave && styles.disabled]}>
           <Ionicons name={saved ? 'checkmark-done' : 'bookmark-outline'} size={20} color={tint} />
-          <Text style={[styles.barLabel, { color: tint }]}>{saved ? 'Saved' : 'Save'}</Text>
+          <Text style={[styles.barLabel, { color: tint }]}>{saved ? t('conversation.saved') : t('conversation.save')}</Text>
         </Pressable>
         <Pressable
           onPress={handleClear}
           disabled={turns.length === 0}
           accessibilityRole="button"
-          accessibilityLabel="Clear conversation"
+          accessibilityLabel={t('conversation.clearA11y')}
           accessibilityState={{ disabled: turns.length === 0 }}
           style={[styles.barButton, styles.barTextButton, turns.length === 0 && styles.disabled]}>
           <Ionicons name="trash-outline" size={20} color={danger} />
-          <Text style={[styles.barLabel, { color: danger }]}>Clear</Text>
+          <Text style={[styles.barLabel, { color: danger }]}>{t('conversation.clear')}</Text>
         </Pressable>
       </View>
 
@@ -299,26 +301,26 @@ export default function ConversationScreen() {
                   setReloadKey((k) => k + 1);
                 }}
                 accessibilityRole="button"
-                accessibilityLabel="Retry loading languages"
+                accessibilityLabel={t('conversation.retryA11y')}
                 style={[styles.retryButton, { backgroundColor: tint }]}>
-                <Text style={styles.retryLabel}>Retry</Text>
+                <Text style={styles.retryLabel}>{t('common.retry')}</Text>
               </Pressable>
               <Pressable
                 onPress={leave}
                 accessibilityRole="button"
-                accessibilityLabel="Go back"
+                accessibilityLabel={t('conversation.goBackA11y')}
                 style={styles.backButton}>
-                <Text style={[styles.barLabel, { color: tint }]}>Go back</Text>
+                <Text style={[styles.barLabel, { color: tint }]}>{t('conversation.goBack')}</Text>
               </Pressable>
             </>
           ) : (
-            <ActivityIndicator color={tint} size="large" accessibilityLabel="Loading languages" />
+            <ActivityIndicator color={tint} size="large" accessibilityLabel={t('conversation.loadingA11y')} />
           )}
         </View>
       )}
 
       <LanguagePickerModal
-        title="Language this person reads and hears"
+        title={t('conversation.pickerTitle')}
         visible={pickerFor !== null}
         languages={languages}
         selected={pickerFor ? langs[pickerFor] : ''}

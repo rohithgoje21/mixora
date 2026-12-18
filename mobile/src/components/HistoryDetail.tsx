@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Language } from '@/src/api/types';
 import { useCapabilities } from '@/src/hooks/useCapabilities';
 import type { HistoryEntry } from '@/src/storage/types';
+import { useT } from '@/src/i18n';
 import { ResultCard } from './ResultCard';
 import { useThemeColor } from './Themed';
 
@@ -16,6 +17,7 @@ type Props = {
 /** One History entry: a translation (one tab per target language) or a
  * saved conversation. */
 export function HistoryDetail({ entry, languages, backendUrlOverride }: Props) {
+  const t = useT();
   const capabilities = useCapabilities(backendUrlOverride);
   const [active, setActive] = useState(0);
   const card = useThemeColor({}, 'card');
@@ -55,7 +57,7 @@ export function HistoryDetail({ entry, languages, backendUrlOverride }: Props) {
 
   return (
     <View>
-      <Text style={[styles.inputLabel, { color: mutedText }]}>Original</Text>
+      <Text style={[styles.inputLabel, { color: mutedText }]}>{t('history.original')}</Text>
       <Text selectable style={[styles.input, { color: text }]}>
         {entry.inputText}
       </Text>

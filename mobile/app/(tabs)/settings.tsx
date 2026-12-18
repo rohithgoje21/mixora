@@ -21,22 +21,28 @@ import { LanguagePickerModal } from '@/src/components/LanguagePickerModal';
 import { useThemeColor } from '@/src/components/Themed';
 import { PRIVACY_POLICY_URL } from '@/src/constants/links';
 import { useThemePreference } from '@/src/hooks/ThemePreferenceContext';
-import { APP_LANGUAGES, setAppLanguage, useT, type AppLanguageSetting } from '@/src/i18n';
+import {
+  APP_LANGUAGES,
+  setAppLanguage,
+  useT,
+  type AppLanguageSetting,
+  type StringKey,
+} from '@/src/i18n';
 import { BackupError, exportHistory, importHistory } from '@/src/storage/backup';
 import { getSettings, updateSettings } from '@/src/storage/settings';
 import type { RomanizedMode, ThemePreference } from '@/src/storage/types';
 import { checkForUpdateNow, currentVersion, type AvailableUpdate } from '@/src/update/checkForUpdate';
 import { sendTestError } from '@/src/utils/crashReporting';
 
-const THEME_OPTIONS: { label: string; value: ThemePreference }[] = [
-  { label: 'System', value: 'system' },
-  { label: 'Light', value: 'light' },
-  { label: 'Dark', value: 'dark' },
+const THEME_OPTIONS: { label: StringKey; value: ThemePreference }[] = [
+  { label: 'settings.theme.system', value: 'system' },
+  { label: 'settings.theme.light', value: 'light' },
+  { label: 'settings.theme.dark', value: 'dark' },
 ];
 
-const ROMANIZED_OPTIONS: { label: string; value: RomanizedMode }[] = [
-  { label: 'Under the script', value: 'under' },
-  { label: 'Instead of the script', value: 'instead' },
+const ROMANIZED_OPTIONS: { label: StringKey; value: RomanizedMode }[] = [
+  { label: 'settings.romanized.under', value: 'under' },
+  { label: 'settings.romanized.instead', value: 'instead' },
 ];
 
 export default function SettingsScreen() {
@@ -131,8 +137,8 @@ export default function SettingsScreen() {
       await exportHistory();
     } catch (err) {
       Alert.alert(
-        'Couldn’t back up',
-        err instanceof BackupError ? err.message : 'Something went wrong. Please try again.'
+        t('backup.failedTitle'),
+        err instanceof BackupError ? err.message : t('common.somethingWrong')
       );
     } finally {
       setBackupBusy(false);
@@ -145,16 +151,18 @@ export default function SettingsScreen() {
       const added = await importHistory();
       if (added !== null) {
         Alert.alert(
-          'Restored',
+          t('backup.restoredTitle'),
           added === 0
-            ? 'Everything in that backup was already in your History.'
-            : `${added} ${added === 1 ? 'translation was' : 'translations were'} added to your History.`
+            ? t('backup.restored.none')
+            : added === 1
+              ? t('backup.restored.one')
+              : t('backup.restored.other', { count: added })
         );
       }
     } catch (err) {
       Alert.alert(
-        'Couldn’t restore',
-        err instanceof BackupError ? err.message : 'Something went wrong. Please try again.'
+        t('backup.restoreFailedTitle'),
+        err instanceof BackupError ? err.message : t('common.somethingWrong')
       );
     } finally {
       setBackupBusy(false);
@@ -163,7 +171,7 @@ export default function SettingsScreen() {
 
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: background }]} edges={['top', 'bottom']}>
-      <Text style={[styles.heading, { color: text }]}>Settings</Text>
+      <Text style={[styles.heading, { color: text }]}>{t('tabs.settings')}</Text>
 
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <Section title={t('settings.appLanguage')} mutedColor={mutedText}>
@@ -193,7 +201,7 @@ export default function SettingsScreen() {
           <Text style={[styles.helper, { color: mutedText }]}>{t('settings.appLanguageHelp')}</Text>
         </Section>
 
-        <Section title="Default target language" mutedColor={mutedText}>
+        <Section title={t('settings.defaultTarget')} mutedColor={mutedText}>
           <Pressable
             onPress={() => setPickerOpen('default')}
             accessibilityRole="button"
@@ -203,15 +211,15 @@ export default function SettingsScreen() {
           </Pressable>
         </Section>
 
-        <Section title="English letters" mutedColor={mutedText}>
+        <Section title={t('settings.englishLetters')} mutedColor={mutedText}>
           <View style={[styles.row, { borderColor: border, backgroundColor: card }]}>
             <Text style={{ color: text, fontSize: 15, flexShrink: 1 }}>
-              Show translations in English letters
+              {t('settings.showRomanized')}
             </Text>
             <Switch
               value={showRomanized}
               onValueChange={handleShowRomanized}
-              accessibilityLabel="Show translations in English letters"
+              accessibilityLabel={t('settings.showRomanized')}
             />
           </View>
           <View style={[styles.themeRow, { marginTop: 10, flexWrap: 'wrap' }]}>
@@ -225,33 +233,32 @@ export default function SettingsScreen() {
                   accessibilityState={{ selected: isActive }}
                   style={[styles.themeChip, { borderColor: isActive ? tint : border }]}>
                   <Text style={{ color: isActive ? tint : mutedText, fontWeight: '600' }}>
-                    {option.label}
+                    {t(option.label)}
                   </Text>
                 </Pressable>
               );
             })}
           </View>
           <Text style={[styles.helper, { color: mutedText }]}>
-            For people who speak a language but can’t read its script, e.g. విజయం as
-            “vijayam”. Read aloud always uses the real script.
+            {t('settings.romanizedHelp')}
           </Text>
         </Section>
 
-        <Section title="Word meanings in" mutedColor={mutedText}>
+        <Section title={t('settings.wordMeaningsIn')} mutedColor={mutedText}>
           <Pressable
             onPress={() => setPickerOpen('explanation')}
             accessibilityRole="button"
-            accessibilityLabel={`Explain words in ${explanationLanguage}`}
+            accessibilityLabel={t('settings.explainA11y', { language: explanationLanguage })}
             style={[styles.row, { borderColor: border, backgroundColor: card }]}>
             <Text style={{ color: text, fontSize: 15 }}>{explanationLanguage}</Text>
             <Ionicons name="chevron-forward" size={18} color={mutedText} />
           </Pressable>
           <Text style={[styles.helper, { color: mutedText }]}>
-            The language used to explain each word in “Word by word”.
+            {t('settings.wordMeaningsHelp')}
           </Text>
         </Section>
 
-        <Section title="Backend URL" mutedColor={mutedText}>
+        <Section title={t('settings.backendUrl')} mutedColor={mutedText}>
           <TextInput
             value={urlInput}
             onChangeText={setUrlInput}
@@ -262,10 +269,10 @@ export default function SettingsScreen() {
             autoCorrect={false}
             keyboardType="url"
             style={[styles.input, { color: text, borderColor: border, backgroundColor: card }]}
-            accessibilityLabel="Backend URL override"
+            accessibilityLabel={t('settings.backendUrlA11y')}
           />
           <Text style={[styles.helper, { color: mutedText }]}>
-            Leave blank to use the app’s built-in server address.
+            {t('settings.backendUrlHelp')}
           </Text>
           <Pressable
             onPress={handleTestConnection}
@@ -274,20 +281,20 @@ export default function SettingsScreen() {
             {testStatus === 'testing' ? (
               <ActivityIndicator size="small" />
             ) : (
-              <Text style={{ color: tint, fontWeight: '700' }}>Test connection</Text>
+              <Text style={{ color: tint, fontWeight: '700' }}>{t('settings.testConnection')}</Text>
             )}
           </Pressable>
           {testStatus === 'ok' && (
-            <Text style={{ color: success, marginTop: 6 }}>Connected successfully.</Text>
+            <Text style={{ color: success, marginTop: 6 }}>{t('settings.connected')}</Text>
           )}
           {testStatus === 'fail' && (
             <Text style={{ color: danger, marginTop: 6 }}>
-              Could not reach the server at that address.
+              {t('settings.connectFailed')}
             </Text>
           )}
         </Section>
 
-        <Section title="Theme" mutedColor={mutedText}>
+        <Section title={t('settings.theme')} mutedColor={mutedText}>
           <View style={styles.themeRow}>
             {THEME_OPTIONS.map((option) => {
               const isActive = preference === option.value;
@@ -302,7 +309,7 @@ export default function SettingsScreen() {
                     { borderColor: isActive ? tint : border },
                   ]}>
                   <Text style={{ color: isActive ? tint : mutedText, fontWeight: '600' }}>
-                    {option.label}
+                    {t(option.label)}
                   </Text>
                 </Pressable>
               );
@@ -310,10 +317,9 @@ export default function SettingsScreen() {
           </View>
         </Section>
 
-        <Section title="Your data" mutedColor={mutedText}>
+        <Section title={t('settings.yourData')} mutedColor={mutedText}>
           <Text style={[styles.helper, { color: mutedText, marginTop: 0 }]}>
-            History and saved translations stay on this phone. Keep a backup file (in Drive,
-            Files or email) to move them to a new phone.
+            {t('settings.yourDataHelp')}
           </Text>
           <View style={styles.buttonRow}>
             <Pressable
@@ -322,7 +328,7 @@ export default function SettingsScreen() {
               accessibilityRole="button"
               style={[styles.testButton, styles.halfButton, { borderColor: border }]}>
               <Ionicons name="cloud-upload-outline" size={18} color={tint} />
-              <Text style={{ color: tint, fontWeight: '700' }}>Back up</Text>
+              <Text style={{ color: tint, fontWeight: '700' }}>{t('settings.backUp')}</Text>
             </Pressable>
             <Pressable
               onPress={handleRestore}
@@ -330,18 +336,17 @@ export default function SettingsScreen() {
               accessibilityRole="button"
               style={[styles.testButton, styles.halfButton, { borderColor: border }]}>
               <Ionicons name="cloud-download-outline" size={18} color={tint} />
-              <Text style={{ color: tint, fontWeight: '700' }}>Restore</Text>
+              <Text style={{ color: tint, fontWeight: '700' }}>{t('settings.restore')}</Text>
             </Pressable>
           </View>
         </Section>
 
-        <Section title="About" mutedColor={mutedText}>
+        <Section title={t('settings.about')} mutedColor={mutedText}>
           <Text style={{ color: text, fontSize: 15 }}>
             Mixora v{currentVersion()}
           </Text>
           <Text style={[styles.helper, { color: mutedText }]}>
-            Paste text that mixes several languages, pick one target language, and get a clean
-            translation. Free and open source.
+            {t('settings.aboutText')}
           </Text>
           <Pressable
             onPress={handleCheckForUpdate}
@@ -351,25 +356,25 @@ export default function SettingsScreen() {
             {updateStatus === 'checking' ? (
               <ActivityIndicator size="small" />
             ) : (
-              <Text style={{ color: tint, fontWeight: '700' }}>Check for updates</Text>
+              <Text style={{ color: tint, fontWeight: '700' }}>{t('settings.checkUpdates')}</Text>
             )}
           </Pressable>
           {updateStatus === 'latest' && (
-            <Text style={{ color: success, marginTop: 6 }}>You have the latest version.</Text>
+            <Text style={{ color: success, marginTop: 6 }}>{t('settings.latestVersion')}</Text>
           )}
           {updateStatus === 'fail' && (
             <Text style={{ color: danger, marginTop: 6 }}>
-              Couldn’t check right now. Check your internet connection and try again.
+              {t('settings.updateFailed')}
             </Text>
           )}
           {updateStatus === 'available' && update && (
             <View style={{ marginTop: 6 }}>
-              <Text style={{ color: text }}>Mixora {update.version} is available.</Text>
+              <Text style={{ color: text }}>{t('settings.updateAvailable', { version: update.version })}</Text>
               <Pressable
                 onPress={() => Linking.openURL(update.pageUrl)}
                 accessibilityRole="link"
                 style={styles.privacyLink}>
-                <Text style={{ color: tint, fontWeight: '700' }}>Download it</Text>
+                <Text style={{ color: tint, fontWeight: '700' }}>{t('settings.download')}</Text>
               </Pressable>
             </View>
           )}
@@ -377,7 +382,7 @@ export default function SettingsScreen() {
             onPress={() => Linking.openURL(PRIVACY_POLICY_URL)}
             accessibilityRole="link"
             style={styles.privacyLink}>
-            <Text style={{ color: tint, fontWeight: '600' }}>Privacy policy</Text>
+            <Text style={{ color: tint, fontWeight: '600' }}>{t('settings.privacy')}</Text>
           </Pressable>
         </Section>
 
@@ -398,7 +403,9 @@ export default function SettingsScreen() {
 
       <LanguagePickerModal
         visible={pickerOpen !== null}
-        title={pickerOpen === 'explanation' ? 'Explain words in' : 'Default target language'}
+        title={
+          pickerOpen === 'explanation' ? t('settings.pickerExplain') : t('settings.defaultTarget')
+        }
         languages={languages}
         selected={pickerOpen === 'explanation' ? explanationLanguage : defaultLanguage}
         onSelect={

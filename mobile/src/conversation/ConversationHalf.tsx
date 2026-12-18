@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 
 import { useThemeColor } from '@/src/components/Themed';
+import { useT } from '@/src/i18n';
 import type { ConversationTurn } from '@/src/storage/types';
 import { MicPermissionNote } from '@/src/voice/MicPermissionNote';
 import { formatSeconds, RecordingIndicator } from '@/src/voice/RecordingIndicator';
@@ -58,6 +59,7 @@ export function ConversationHalf({
   onPressMic,
   onToggleMixed,
 }: Props) {
+  const t = useT();
   const text = useThemeColor({}, 'text');
   const mutedText = useThemeColor({}, 'mutedText');
   const border = useThemeColor({}, 'border');
@@ -67,13 +69,13 @@ export function ConversationHalf({
   const scrollRef = useRef<ScrollViewInstance>(null);
 
   const capturing = isSpeaker && capture.isCapturing;
-  const who = side === 'top' ? 'Top' : 'Bottom';
+  const who = t(side === 'top' ? 'conversation.who.top' : 'conversation.who.bottom');
 
   function renderStatus() {
     if (isSpeaker && capture.status === 'listening') {
       return (
         <View style={styles.statusColumn}>
-          <RecordingIndicator label="Listening…" />
+          <RecordingIndicator label={t('conversation.listening')} />
           {capture.transcript ? (
             <Text style={[styles.live, { color: text }]} numberOfLines={3}>
               {capture.transcript}
@@ -85,7 +87,10 @@ export function ConversationHalf({
     if (isSpeaker && capture.status === 'recording') {
       return (
         <RecordingIndicator
-          label={`Recording ${formatSeconds(capture.elapsed)} / ${formatSeconds(capture.maxSeconds)}`}
+          label={t('conversation.recording', {
+            elapsed: formatSeconds(capture.elapsed),
+            max: formatSeconds(capture.maxSeconds),
+          })}
         />
       );
     }
@@ -97,12 +102,12 @@ export function ConversationHalf({
       translating;
     if (working) {
       const label = translating
-        ? 'Translating…'
+        ? t('conversation.translating')
         : capture.status === 'transcribing'
-          ? 'Transcribing…'
+          ? t('conversation.transcribing')
           : capture.status === 'starting'
-            ? 'Starting the microphone…'
-            : 'Finishing…';
+            ? t('conversation.starting')
+            : t('conversation.finishing');
       return (
         <View style={styles.inline}>
           <ActivityIndicator color={tint} />
@@ -112,7 +117,7 @@ export function ConversationHalf({
     }
     if (busy) {
       return (
-        <Text style={[styles.statusText, { color: mutedText }]}>The other person is speaking…</Text>
+        <Text style={[styles.statusText, { color: mutedText }]}>{t('conversation.otherSpeaking')}</Text>
       );
     }
     if (message) {
@@ -127,7 +132,7 @@ export function ConversationHalf({
     }
     if (capture.permission !== 'granted') return <MicPermissionNote permission={capture.permission} />;
     return (
-      <Text style={[styles.statusText, { color: mutedText }]}>Tap the mic and speak.</Text>
+      <Text style={[styles.statusText, { color: mutedText }]}>{t('conversation.tapMic')}</Text>
     );
   }
 
@@ -138,7 +143,7 @@ export function ConversationHalf({
           onPress={onPressLanguage}
           disabled={busy}
           accessibilityRole="button"
-          accessibilityLabel={`${who} person's language: ${language}. Change`}
+          accessibilityLabel={t('conversation.languageA11y', { who, language })}
           style={[
             styles.languageButton,
             { borderColor: border, backgroundColor: card },
@@ -156,7 +161,7 @@ export function ConversationHalf({
             disabled={busy}
             accessibilityRole="switch"
             accessibilityState={{ checked: mixed, disabled: busy }}
-            accessibilityLabel={`Mixed languages for the ${who.toLowerCase()} person`}
+            accessibilityLabel={t('conversation.mixedA11y', { who })}
             style={[
               styles.mixedToggle,
               { borderColor: mixed ? tint : border, backgroundColor: mixed ? `${tint}22` : card },
@@ -167,7 +172,7 @@ export function ConversationHalf({
               size={18}
               color={mixed ? tint : mutedText}
             />
-            <Text style={[styles.mixedLabel, { color: mixed ? tint : mutedText }]}>Mixed</Text>
+            <Text style={[styles.mixedLabel, { color: mixed ? tint : mutedText }]}>{t('conversation.mixed')}</Text>
           </Pressable>
         )}
       </View>
@@ -179,8 +184,7 @@ export function ConversationHalf({
         onContentSizeChange={() => scrollRef.current?.scrollToEnd({ animated: true })}>
         {turns.length === 0 ? (
           <Text style={[styles.empty, { color: mutedText }]}>
-            Speak {language} (or any mix). The other person will see and hear it in{' '}
-            {otherLanguage}.
+            {t('conversation.empty', { language, other: otherLanguage })}
           </Text>
         ) : (
           turns.map((turn, index) => <ChatBubble key={index} turn={turn} reader={side} />)
@@ -194,7 +198,9 @@ export function ConversationHalf({
           disabled={micDisabled}
           accessibilityRole="button"
           accessibilityLabel={
-            capturing ? `Stop, ${who.toLowerCase()} person` : `Speak, ${who.toLowerCase()} person`
+            capturing
+              ? t('conversation.stopA11y', { who })
+              : t('conversation.speakA11y', { who })
           }
           accessibilityState={{ disabled: micDisabled }}
           style={[

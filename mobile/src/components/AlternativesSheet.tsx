@@ -4,6 +4,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-nati
 import { ApiError, getAlternatives } from '@/src/api/client';
 import type { Alternative, Tone } from '@/src/api/types';
 import { isRtlLanguage } from '@/src/constants/rtl';
+import { t as translateKey, useT } from '@/src/i18n';
 import { cachedInSession } from '@/src/utils/requestCache';
 import { BottomSheet } from './BottomSheet';
 import { useThemeColor } from './Themed';
@@ -33,6 +34,7 @@ export function AlternativesSheet({
   onPick,
   onClose,
 }: Props) {
+  const t = useT();
   const card = useThemeColor({}, 'card');
   const border = useThemeColor({}, 'border');
   const text = useThemeColor({}, 'text');
@@ -65,7 +67,7 @@ export function AlternativesSheet({
           active &&
           setState({
             status: 'error',
-            message: err instanceof ApiError ? err.message : 'Something went wrong.',
+            message: err instanceof ApiError ? err.message : translateKey('common.somethingWrong'),
           })
       );
     return () => {
@@ -77,7 +79,7 @@ export function AlternativesSheet({
   return (
     <BottomSheet
       visible={!!sentence}
-      title="More options"
+      title={t('results.moreOptions')}
       subtitle={sentence?.original}
       onClose={onClose}>
       {state.status === 'loading' && <ActivityIndicator color={tint} style={styles.spinner} />}
@@ -89,13 +91,13 @@ export function AlternativesSheet({
             onPress={() => setAttempt((n) => n + 1)}
             accessibilityRole="button"
             style={styles.retry}>
-            <Text style={{ color: tint, fontWeight: '700' }}>Retry</Text>
+            <Text style={{ color: tint, fontWeight: '700' }}>{t('common.retry')}</Text>
           </Pressable>
         </View>
       )}
 
       {state.status === 'ready' && state.alternatives.length === 0 && (
-        <Text style={{ color: mutedText }}>No other ways to say this were found.</Text>
+        <Text style={{ color: mutedText }}>{t('results.noAlternatives')}</Text>
       )}
 
       {state.status === 'ready' &&
@@ -104,7 +106,7 @@ export function AlternativesSheet({
             key={index}
             onPress={() => onPick(alt)}
             accessibilityRole="button"
-            accessibilityLabel={`Use: ${alt.translation}`}
+            accessibilityLabel={t('results.useAlternative', { text: alt.translation })}
             style={[styles.option, { backgroundColor: card, borderColor: border }]}>
             <Text style={[styles.translation, { color: text }, rtl && styles.rtl]}>
               {alt.translation}
@@ -118,7 +120,7 @@ export function AlternativesSheet({
 
       {state.status === 'ready' && state.alternatives.length > 0 && (
         <Text style={[styles.hint, { color: mutedText }]}>
-          Tap an option to use it in the full translation.
+          {t('results.alternativesHint')}
         </Text>
       )}
     </BottomSheet>

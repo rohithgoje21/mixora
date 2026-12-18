@@ -3,10 +3,12 @@ import { useEffect, useState } from 'react';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useThemeColor } from '@/src/components/Themed';
+import { useT } from '@/src/i18n';
 import { dismissUpdate, getUpdateForBanner, type AvailableUpdate } from '@/src/update/checkForUpdate';
 
 /** "Mixora 2.0.1 is available" at the top of the Translate tab. */
 export function UpdateBanner() {
+  const t = useT();
   const text = useThemeColor({}, 'text');
   const mutedText = useThemeColor({}, 'mutedText');
   const card = useThemeColor({}, 'card');
@@ -39,19 +41,19 @@ export function UpdateBanner() {
       accessibilityRole="alert">
       <Ionicons name="arrow-up-circle" size={22} color={tint} />
       <View style={styles.body}>
-        <Text style={[styles.title, { color: text }]}>Mixora {update.version} is available</Text>
+        <Text style={[styles.title, { color: text }]}>{t('translate.updateAvailable', { version: update.version })}</Text>
         <Text style={[styles.note, { color: mutedText }]}>
-          Download the APK and install it over this one. Your history stays.
+          {t('translate.updateNote')}
         </Text>
         <View style={styles.actions}>
           <Pressable
             onPress={() => Linking.openURL(update.pageUrl)}
             accessibilityRole="link"
             style={[styles.download, { backgroundColor: tint }]}>
-            <Text style={styles.downloadText}>Download</Text>
+            <Text style={styles.downloadText}>{t('translate.download')}</Text>
           </Pressable>
           <Pressable onPress={handleDismiss} accessibilityRole="button" style={styles.notNow}>
-            <Text style={{ color: mutedText, fontWeight: '600' }}>Not now</Text>
+            <Text style={{ color: mutedText, fontWeight: '600' }}>{t('translate.notNow')}</Text>
           </Pressable>
         </View>
       </View>

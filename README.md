@@ -6,14 +6,19 @@ want, and Mixora translates every sentence. It shows which language each
 sentence was in.
 
 - Translate from any app: select text, then tap **Translate with Mixora**.
+  Or copy text and tap the **Translate copied text** tile in Quick Settings
+  (pull down twice from the top, tap the pencil, drag the tile in).
 - Share text or photos into Mixora.
 - Read text from photos: signboards, menus, letters.
 - Speak instead of typing, or use conversation mode for two people.
-- 30 languages, including all 22 official Indian languages.
+- 30 languages, including all 22 official Indian languages. Understands
+  Hinglish, Tenglish and other Indian languages typed in English letters.
+- Menus in English, Hindi or Telugu.
 - Translations in English letters, for people who speak a language but
   can't read its script.
-- Choose a tone, see other ways to say a sentence, and get word-by-word
-  meanings.
+- Choose a tone, see other ways to say a sentence, get word-by-word
+  meanings, and **Explain** slang, idioms and cultural meaning.
+- Star translations to keep them, and back up your history to a file.
 - Translate into up to 3 languages at once.
 - Translate PDF, Word and text files.
 

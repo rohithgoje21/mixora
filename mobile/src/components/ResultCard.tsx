@@ -10,6 +10,7 @@ import type {
   Tone,
   TranslateResult,
 } from "@/src/api/types";
+import { useT } from "@/src/i18n";
 import { BASIC_CAPABILITIES } from "@/src/hooks/useCapabilities";
 import { isLatinScriptLanguage, isRtlLanguage } from "@/src/constants/rtl";
 import { setFavourite } from "@/src/storage/history";
@@ -79,6 +80,7 @@ export function ResultCard({
   initiallySaved = false,
   onSavedChange,
 }: Props) {
+  const t = useT();
   const card = useThemeColor({}, "card");
   const border = useThemeColor({}, "border");
   const tint = useThemeColor({}, "tint");
@@ -149,12 +151,12 @@ export function ResultCard({
       })
       .catch(
         () =>
-          active && setVoiceWarning("Couldn't show English letters right now."),
+          active && setVoiceWarning(t("results.romanizeFailed")),
       );
     return () => {
       active = false;
     };
-  }, [romanizedVisible, target, backendUrlOverride]);
+  }, [romanizedVisible, target, backendUrlOverride, t]);
 
   const shownText =
     romanizedVisible && romanizedMode === "instead" && current.romanized
@@ -243,7 +245,7 @@ export function ResultCard({
                 { color: view === "full" ? tint : mutedText },
               ]}
             >
-              Full text
+              {t("results.fullText")}
             </Text>
           </Pressable>
           <Pressable
@@ -258,7 +260,7 @@ export function ResultCard({
                 { color: view === "sentences" ? tint : mutedText },
               ]}
             >
-              Sentence by sentence
+              {t("results.sentenceBySentence")}
             </Text>
           </Pressable>
         </View>
@@ -267,7 +269,7 @@ export function ResultCard({
             onPress={toggleSaved}
             accessibilityRole="button"
             accessibilityLabel={
-              saved ? "Remove from saved" : "Save this translation"
+              saved ? t("results.removeSaved") : t("results.save")
             }
             accessibilityState={{ selected: saved }}
             hitSlop={8}
@@ -340,27 +342,26 @@ export function ResultCard({
 
       {view === "sentences" && capabilities.engine !== "unknown" && (
         <Text style={[styles.hint, { color: mutedText }]}>
-          Tap a translated sentence to see each word&apos;s meaning.
+          {t("results.tapSentenceHint")}
         </Text>
       )}
 
       {canRomanize && (
         <View style={[styles.toggleRow, { borderColor: border }]}>
           <Text style={[styles.toggleLabel, { color: text }]}>
-            Show in English letters
+            {t("results.showEnglishLetters")}
           </Text>
           <Switch
             value={showRomanized}
             onValueChange={toggleRomanized}
-            accessibilityLabel="Show in English letters"
+            accessibilityLabel={t("results.showEnglishLetters")}
           />
         </View>
       )}
 
       {!voiceAvailable && (
         <Text style={[styles.warning, { color: mutedText }]}>
-          No {target} voice on this phone, so Read aloud is hidden. You can add
-          one in your phone&apos;s text-to-speech settings.
+          {t("results.noVoice", { language: target })}
         </Text>
       )}
       {voiceWarning && (
@@ -372,24 +373,24 @@ export function ResultCard({
       <View style={[styles.actions, { borderColor: border }]}>
         <IconButton
           icon={copied ? "checkmark" : "copy-outline"}
-          label={copied ? "Copied" : "Copy"}
+          label={copied ? t("results.copied") : t("results.copy")}
           onPress={handleCopy}
         />
         <IconButton
           icon="share-social-outline"
-          label="Share"
+          label={t("results.share")}
           onPress={handleShare}
         />
         {voiceAvailable && (
           <IconButton
             icon={speaking ? "stop-circle-outline" : "volume-high-outline"}
-            label={speaking ? "Stop" : "Read aloud"}
+            label={speaking ? t("results.stop") : t("results.readAloud")}
             onPress={handleSpeak}
           />
         )}
         <IconButton
           icon="flag-outline"
-          label="Report"
+          label={t("results.report")}
           onPress={() => setReportOpen(true)}
         />
       </View>

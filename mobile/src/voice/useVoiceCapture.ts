@@ -12,11 +12,12 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { Platform } from 'react-native';
 
 import { ApiError, transcribeAudio } from '@/src/api/client';
+import { t } from '@/src/i18n';
 import { getSettings } from '@/src/storage/settings';
 import { phoneLocale } from './speechLanguage';
 import {
-  MIC_DENIED_HELP,
-  NO_SPEECH_MESSAGE,
+  micDeniedHelp,
+  noSpeechMessage,
   recognizerError,
   type VoiceError,
 } from './voiceMessages';
@@ -169,7 +170,7 @@ export function useVoiceCapture() {
   function finish(text: string, detected: string | null, finishedMode: VoiceMode) {
     const trimmed = text.trim();
     if (!trimmed) {
-      fail({ kind: 'no-speech', message: NO_SPEECH_MESSAGE });
+      fail({ kind: 'no-speech', message: noSpeechMessage() });
       return;
     }
     active.current = null;
@@ -260,7 +261,7 @@ export function useVoiceCapture() {
       if (token !== session.current) return;
       fail({
         kind: 'other',
-        message: 'Could not start recording. Close other apps that may be using the microphone and try again.',
+        message: t('voice.errStartRecording'),
       });
       return;
     }
@@ -287,11 +288,11 @@ export function useVoiceCapture() {
     try {
       if (token !== session.current) return;
       if (!uri) {
-        fail({ kind: 'other', message: 'The recording failed. Please try again.' });
+        fail({ kind: 'other', message: t('voice.errRecordingFailed') });
         return;
       }
       if (seconds < MIN_RECORDING_SECONDS) {
-        fail({ kind: 'too-short', message: 'That was too short. Tap the mic and speak a little longer.' });
+        fail({ kind: 'too-short', message: t('voice.errTooShort') });
         return;
       }
       const { backendUrlOverride } = await getSettings();
@@ -306,7 +307,7 @@ export function useVoiceCapture() {
       fail({
         kind: err instanceof ApiError && err.status === 422 ? 'no-speech' : 'other',
         message:
-          err instanceof ApiError ? err.message : 'Could not turn the recording into text. Please try again.',
+          err instanceof ApiError ? err.message : t('voice.errTranscribe'),
       });
     } finally {
       deleteRecording(uri);
@@ -339,7 +340,7 @@ export function useVoiceCapture() {
     }
     if (token !== session.current) return;
     if (!granted) {
-      fail({ kind: 'permission', message: MIC_DENIED_HELP });
+      fail({ kind: 'permission', message: micDeniedHelp() });
       return;
     }
     setPermission('granted');

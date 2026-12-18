@@ -1,6 +1,7 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useThemeColor } from '@/src/components/Themed';
+import { useT } from '@/src/i18n';
 
 type Props = {
   label: string;
@@ -11,6 +12,7 @@ type Props = {
 
 /** "Translating part 3 of 7" with a progress bar and a Cancel button. */
 export function ProgressCard({ label, progress, onCancel }: Props) {
+  const t = useT();
   const text = useThemeColor({}, 'text');
   const border = useThemeColor({}, 'border');
   const card = useThemeColor({}, 'card');
@@ -40,9 +42,9 @@ export function ProgressCard({ label, progress, onCancel }: Props) {
       <Pressable
         onPress={onCancel}
         accessibilityRole="button"
-        accessibilityLabel="Cancel"
+        accessibilityLabel={t('common.cancel')}
         style={[styles.cancel, { borderColor: border }]}>
-        <Text style={[styles.cancelLabel, { color: tint }]}>Cancel</Text>
+        <Text style={[styles.cancelLabel, { color: tint }]}>{t('common.cancel')}</Text>
       </Pressable>
     </View>
   );

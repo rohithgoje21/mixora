@@ -18,6 +18,7 @@ import type { Language } from "@/src/api/types";
 import { HistoryDetail } from "@/src/components/HistoryDetail";
 import { HistoryRow } from "@/src/components/HistoryRow";
 import { useThemeColor } from "@/src/components/Themed";
+import { useT } from "@/src/i18n";
 import {
   clearHistory,
   deleteHistoryEntry,
@@ -28,6 +29,7 @@ import { getSettings } from "@/src/storage/settings";
 import type { HistoryEntry } from "@/src/storage/types";
 
 export default function HistoryScreen() {
+  const t = useT();
   const background = useThemeColor({}, "background");
   const text = useThemeColor({}, "text");
   const mutedText = useThemeColor({}, "mutedText");
@@ -73,10 +75,10 @@ export default function HistoryScreen() {
   }, [entries, query, favouritesOnly]);
 
   async function handleDelete(id: string) {
-    Alert.alert("Delete this translation?", undefined, [
-      { text: "Cancel", style: "cancel" },
+    Alert.alert(t("history.deleteTitle"), undefined, [
+      { text: t("common.cancel"), style: "cancel" },
       {
-        text: "Delete",
+        text: t("common.delete"),
         style: "destructive",
         onPress: async () => setEntries(await deleteHistoryEntry(id)),
       },
@@ -86,14 +88,19 @@ export default function HistoryScreen() {
   function handleClearAll() {
     const savedCount = entries.filter((e) => e.favourite).length;
     Alert.alert(
-      "Clear all history?",
+      t("history.clearTitle"),
       savedCount > 0
-        ? `Your ${savedCount} saved ${savedCount === 1 ? "translation stays" : "translations stay"}. This cannot be undone.`
-        : "This cannot be undone.",
+        ? t(
+            savedCount === 1
+              ? "history.clearKeepsSaved.one"
+              : "history.clearKeepsSaved.other",
+            { count: savedCount },
+          )
+        : t("history.cannotUndo"),
       [
-        { text: "Cancel", style: "cancel" },
+        { text: t("common.cancel"), style: "cancel" },
         {
-          text: "Clear all",
+          text: t("history.clearAll"),
           style: "destructive",
           onPress: async () => setEntries(await clearHistory()),
         },
@@ -111,15 +118,19 @@ export default function HistoryScreen() {
       edges={["top", "bottom"]}
     >
       <View style={styles.header}>
-        <Text style={[styles.heading, { color: text }]}>History</Text>
+        <Text style={[styles.heading, { color: text }]}>
+          {t("history.title")}
+        </Text>
         {entries.length > 0 && (
           <Pressable
             onPress={handleClearAll}
             accessibilityRole="button"
-            accessibilityLabel="Clear all history"
+            accessibilityLabel={t("history.clearTitle")}
             style={styles.clearButton}
           >
-            <Text style={{ color: danger, fontWeight: "600" }}>Clear all</Text>
+            <Text style={{ color: danger, fontWeight: "600" }}>
+              {t("history.clearAll")}
+            </Text>
           </Pressable>
         )}
       </View>
@@ -134,10 +145,10 @@ export default function HistoryScreen() {
         <TextInput
           value={query}
           onChangeText={setQuery}
-          placeholder="Search history"
+          placeholder={t("history.search")}
           placeholderTextColor={mutedText}
           style={[styles.searchInput, { color: text }]}
-          accessibilityLabel="Search history"
+          accessibilityLabel={t("history.search")}
         />
       </View>
 
@@ -161,7 +172,7 @@ export default function HistoryScreen() {
                   fontWeight: "600",
                 }}
               >
-                {label}
+                {label === "All" ? t("history.all") : t("history.saved")}
               </Text>
             </Pressable>
           );
@@ -175,10 +186,10 @@ export default function HistoryScreen() {
         ListEmptyComponent={
           <Text style={[styles.empty, { color: mutedText }]}>
             {entries.length === 0
-              ? "Your translations will show up here."
+              ? t("history.empty")
               : favouritesOnly && !query.trim()
-                ? "Tap the star on a translation to save it here. Saved translations open without internet."
-                : "No matching translations."}
+                ? t("history.emptySaved")
+                : t("history.noMatch")}
           </Text>
         }
         renderItem={({ item }) => (
@@ -200,13 +211,13 @@ export default function HistoryScreen() {
           <View style={styles.header}>
             <Text style={[styles.heading, { color: text }]}>
               {selected?.kind === "conversation"
-                ? "Conversation"
-                : "Translation"}
+                ? t("history.conversation")
+                : t("history.translation")}
             </Text>
             <Pressable
               onPress={() => setSelected(null)}
               accessibilityRole="button"
-              accessibilityLabel="Close"
+              accessibilityLabel={t("common.close")}
               style={styles.clearButton}
             >
               <Ionicons name="close" size={26} color={mutedText} />

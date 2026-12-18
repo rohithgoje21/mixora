@@ -18,6 +18,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ApiError, extractImageText } from '@/src/api/client';
 import { useThemeColor } from '@/src/components/Themed';
+import { useT } from '@/src/i18n';
 import { ActionButton } from '@/src/photo/ActionButton';
 import { chooseFromGallery, takePhoto, type PickOutcome } from '@/src/photo/pickImage';
 import { ImagePrepareError, prepareImageForUpload } from '@/src/photo/prepareImage';
@@ -29,6 +30,7 @@ import { getSettings } from '@/src/storage/settings';
 type Status = 'choose' | 'reading' | 'edit' | 'empty' | 'error';
 
 export default function PhotoScreen() {
+  const t = useT();
   const background = useThemeColor({}, 'background');
   const text = useThemeColor({}, 'text');
   const mutedText = useThemeColor({}, 'mutedText');
@@ -86,7 +88,7 @@ export default function PhotoScreen() {
     } catch (err) {
       if (run !== runId.current) return;
       setErrorMessage(
-        err instanceof ApiError ? err.message : "Couldn't read that photo. Please try again."
+        err instanceof ApiError ? err.message : t('photo.readFailed')
       );
       setStatus('error');
     }
@@ -109,7 +111,7 @@ export default function PhotoScreen() {
       if (ownsSource) deleteTempFile(sourceUri);
       if (run !== runId.current) return;
       setErrorMessage(
-        err instanceof ImagePrepareError ? err.message : "Couldn't open that image."
+        err instanceof ImagePrepareError ? err.message : t('photo.openFailed')
       );
       setStatus('error');
       return;
@@ -131,14 +133,14 @@ export default function PhotoScreen() {
     try {
       outcome = await pick();
     } catch {
-      setNotice("Couldn't open the camera or gallery. Please try again.");
+      setNotice(t('photo.pickerFailed'));
       return;
     }
     if (outcome.status === 'denied') {
       setNotice(
         outcome.canAskAgain
-          ? 'Mixora needs the camera to take a photo of the text. You can also choose a photo from your gallery.'
-          : 'Camera access is turned off for Mixora. Turn it on in your phone’s Settings, or choose a photo from your gallery.'
+          ? t('photo.cameraNeeded')
+          : t('photo.cameraOff')
       );
       setShowSettingsLink(!outcome.canAskAgain);
       return;
@@ -199,21 +201,21 @@ export default function PhotoScreen() {
           {available === null && (
             <View style={styles.centered}>
               <ActivityIndicator color={tint} />
-              <Text style={[styles.muted, { color: mutedText }]}>Checking the server…</Text>
+              <Text style={[styles.muted, { color: mutedText }]}>{t('screens.checkingServer')}</Text>
             </View>
           )}
 
           {available === false && (
             <View style={[styles.box, { borderColor: border, backgroundColor: card }]}>
               <Text style={[styles.body, { color: text }]}>
-                Photo translation isn’t available on this server right now.
+                {t('photo.unavailable')}
               </Text>
               <Pressable
                 onPress={recheck}
                 accessibilityRole="button"
-                accessibilityLabel="Check again"
+                accessibilityLabel={t('screens.checkAgain')}
                 style={styles.linkButton}>
-                <Text style={[styles.linkLabel, { color: tint }]}>Check again</Text>
+                <Text style={[styles.linkLabel, { color: tint }]}>{t('screens.checkAgain')}</Text>
               </Pressable>
             </View>
           )}
@@ -221,18 +223,17 @@ export default function PhotoScreen() {
           {available && status === 'choose' && (
             <>
               <Text style={[styles.intro, { color: mutedText }]}>
-                Take or choose a photo of text — a sign, a letter, a menu. You can crop it to just
-                the text.
+                {t('photo.intro')}
               </Text>
               <ActionButton
                 icon="camera-outline"
-                label="Take photo"
+                label={t('photo.take')}
                 onPress={() => handlePick(takePhoto)}
                 primary
               />
               <ActionButton
                 icon="images-outline"
-                label="Choose from gallery"
+                label={t('photo.gallery')}
                 onPress={() => handlePick(chooseFromGallery)}
               />
               {notice && (
@@ -242,9 +243,9 @@ export default function PhotoScreen() {
                     <Pressable
                       onPress={() => Linking.openSettings()}
                       accessibilityRole="button"
-                      accessibilityLabel="Open phone settings"
+                      accessibilityLabel={t('photo.openSettingsA11y')}
                       style={styles.linkButton}>
-                      <Text style={[styles.linkLabel, { color: tint }]}>Open Settings</Text>
+                      <Text style={[styles.linkLabel, { color: tint }]}>{t('photo.openSettings')}</Text>
                     </Pressable>
                   )}
                 </View>
@@ -257,21 +258,21 @@ export default function PhotoScreen() {
               source={{ uri: previewUri }}
               style={[styles.preview, { backgroundColor: card, borderColor: border }]}
               resizeMode="contain"
-              accessibilityLabel="Photo preview"
+              accessibilityLabel={t('photo.previewA11y')}
             />
           )}
 
           {available && status === 'reading' && (
             <View style={styles.centered}>
               <ActivityIndicator color={tint} />
-              <Text style={[styles.muted, { color: mutedText }]}>Reading text…</Text>
+              <Text style={[styles.muted, { color: mutedText }]}>{t('photo.reading')}</Text>
             </View>
           )}
 
           {available && canEdit && (
             <>
               <Text style={[styles.hint, { color: mutedText }]}>
-                Check the text and fix any mistakes.
+                {t('photo.checkText')}
               </Text>
               <TextInput
                 value={extracted}
@@ -279,9 +280,9 @@ export default function PhotoScreen() {
                 multiline
                 scrollEnabled={false}
                 textAlignVertical="top"
-                placeholder="Text from the photo"
+                placeholder={t('photo.textPlaceholder')}
                 placeholderTextColor={mutedText}
-                accessibilityLabel="Text found in the photo"
+                accessibilityLabel={t('photo.textA11y')}
                 style={[
                   styles.editor,
                   { color: text, borderColor: border, backgroundColor: card },
@@ -293,9 +294,9 @@ export default function PhotoScreen() {
           {available && status === 'empty' && (
             <View style={[styles.box, { borderColor: border }]}>
               <Text style={[styles.body, { color: text }]}>
-                No text was found in this photo. Try a sharper, closer photo of the text.
+                {t('photo.noText')}
               </Text>
-              <ActionButton icon="refresh" label="Try another photo" onPress={chooseAnother} />
+              <ActionButton icon="refresh" label={t('photo.tryAnother')} onPress={chooseAnother} />
             </View>
           )}
 
@@ -306,16 +307,16 @@ export default function PhotoScreen() {
                 <Pressable
                   onPress={handleRetry}
                   accessibilityRole="button"
-                  accessibilityLabel="Retry"
+                  accessibilityLabel={t('common.retry')}
                   style={styles.linkButton}>
-                  <Text style={[styles.linkLabel, { color: tint }]}>Retry</Text>
+                  <Text style={[styles.linkLabel, { color: tint }]}>{t('common.retry')}</Text>
                 </Pressable>
                 <Pressable
                   onPress={chooseAnother}
                   accessibilityRole="button"
-                  accessibilityLabel="Choose another photo"
+                  accessibilityLabel={t('photo.chooseAnother')}
                   style={styles.linkButton}>
-                  <Text style={[styles.linkLabel, { color: tint }]}>Choose another photo</Text>
+                  <Text style={[styles.linkLabel, { color: tint }]}>{t('photo.chooseAnother')}</Text>
                 </Pressable>
               </View>
             </View>
@@ -327,25 +328,25 @@ export default function PhotoScreen() {
             <Pressable
               onPress={chooseAnother}
               accessibilityRole="button"
-              accessibilityLabel="Retake or choose another photo"
+              accessibilityLabel={t('photo.retakeA11y')}
               style={[styles.footerButton, styles.secondaryButton, { borderColor: border }]}>
               <Ionicons name="camera-reverse-outline" size={20} color={tint} />
               <Text style={[styles.secondaryLabel, { color: tint }]} numberOfLines={1}>
-                Retake / choose another
+                {t('photo.retake')}
               </Text>
             </Pressable>
             <Pressable
               onPress={handleTranslate}
               disabled={!extracted.trim()}
               accessibilityRole="button"
-              accessibilityLabel="Translate"
+              accessibilityLabel={t('photo.translate')}
               accessibilityState={{ disabled: !extracted.trim() }}
               style={[
                 styles.footerButton,
                 { backgroundColor: tint },
                 !extracted.trim() && styles.disabled,
               ]}>
-              <Text style={styles.primaryLabel}>Translate</Text>
+              <Text style={styles.primaryLabel}>{t('photo.translate')}</Text>
             </Pressable>
           </View>
         )}

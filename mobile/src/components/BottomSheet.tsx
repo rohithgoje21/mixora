@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
+import { useT } from '@/src/i18n';
 import { useThemeColor } from './Themed';
 
 type Props = {
@@ -14,6 +15,7 @@ type Props = {
 
 /** A simple slide-up sheet with a title, close button and scrolling body. */
 export function BottomSheet({ visible, title, subtitle, onClose, children }: Props) {
+  const t = useT();
   const background = useThemeColor({}, 'background');
   const border = useThemeColor({}, 'border');
   const text = useThemeColor({}, 'text');
@@ -21,7 +23,7 @@ export function BottomSheet({ visible, title, subtitle, onClose, children }: Pro
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Close">
+      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel={t('common.close')}>
         <View />
       </Pressable>
       <View style={[styles.sheet, { backgroundColor: background }]}>
@@ -37,7 +39,7 @@ export function BottomSheet({ visible, title, subtitle, onClose, children }: Pro
           <Pressable
             onPress={onClose}
             accessibilityRole="button"
-            accessibilityLabel="Close"
+            accessibilityLabel={t('common.close')}
             style={styles.close}
             hitSlop={8}>
             <Ionicons name="close" size={24} color={mutedText} />

@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { ApiError, getWords } from '@/src/api/client';
 import type { WordInfo } from '@/src/api/types';
 import { isRtlLanguage } from '@/src/constants/rtl';
+import { t as translateKey, useT } from '@/src/i18n';
 import { cachedOnPhone } from '@/src/utils/requestCache';
 import { speakText, stopSpeaking } from '@/src/utils/speech';
 import { BottomSheet } from './BottomSheet';
@@ -35,6 +36,7 @@ export function WordsSheet({
   backendUrlOverride,
   onClose,
 }: Props) {
+  const t = useT();
   const border = useThemeColor({}, 'border');
   const text = useThemeColor({}, 'text');
   const mutedText = useThemeColor({}, 'mutedText');
@@ -62,7 +64,7 @@ export function WordsSheet({
           active &&
           setState({
             status: 'error',
-            message: err instanceof ApiError ? err.message : 'Something went wrong.',
+            message: err instanceof ApiError ? err.message : translateKey('common.somethingWrong'),
           })
       );
     return () => {
@@ -92,7 +94,7 @@ export function WordsSheet({
   return (
     <BottomSheet
       visible={!!sentence}
-      title="Word by word"
+      title={t('results.wordByWord')}
       subtitle={sentence ?? undefined}
       onClose={close}>
       {state.status === 'loading' && <ActivityIndicator color={tint} style={styles.spinner} />}
@@ -104,7 +106,7 @@ export function WordsSheet({
             onPress={() => setAttempt((n) => n + 1)}
             accessibilityRole="button"
             style={styles.retry}>
-            <Text style={{ color: tint, fontWeight: '700' }}>Retry</Text>
+            <Text style={{ color: tint, fontWeight: '700' }}>{t('common.retry')}</Text>
           </Pressable>
         </View>
       )}
@@ -131,7 +133,7 @@ export function WordsSheet({
               <Pressable
                 onPress={() => speakWord(index, word.text)}
                 accessibilityRole="button"
-                accessibilityLabel={`Read ${word.romanized ?? word.text} aloud`}
+                accessibilityLabel={t('results.readWordAloud', { word: word.romanized ?? word.text })}
                 hitSlop={8}
                 style={styles.speak}>
                 <Ionicons

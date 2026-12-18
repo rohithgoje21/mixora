@@ -3,6 +3,7 @@ import { router, usePathname } from 'expo-router';
 import { useEffect, useEffectEvent } from 'react';
 import { Alert } from 'react-native';
 
+import { t } from '@/src/i18n';
 import { deliverIncomingText } from './incomingText';
 
 // Receives text or images shared into Mixora from other apps (Android
@@ -19,7 +20,7 @@ export function ShareIntentHandler() {
     } else if (image?.path) {
       router.push({ pathname: '/photo', params: { uri: image.path } });
     } else if (shareIntent.files?.length) {
-      Alert.alert('Not supported', 'Mixora can translate shared text and photos.');
+      Alert.alert(t('translate.notSupportedTitle'), t('translate.notSupportedBody'));
     }
     resetShareIntent();
   });

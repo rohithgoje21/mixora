@@ -1,5 +1,6 @@
 import { File } from 'expo-file-system';
 
+import { t } from '@/src/i18n';
 import type {
   Alternative,
   Capabilities,
@@ -74,13 +75,11 @@ async function request<T>(path: string, options: RequestOptions): Promise<T> {
     });
   } catch (err) {
     if (__DEV__) console.warn(`[api] ${options.method ?? 'GET'} ${path} failed:`, String(err));
-    if (options.signal?.aborted) throw new ApiError('Cancelled.');
+    if (options.signal?.aborted) throw new ApiError(t('translate.errCancelled'));
     if (err instanceof Error && err.name === 'AbortError') {
-      throw new ApiError('The server took too long to respond. Please try again.');
+      throw new ApiError(t('translate.errTimeout'));
     }
-    throw new ApiError(
-      'Could not reach the server. Check your internet connection and the backend URL in Settings.'
-    );
+    throw new ApiError(t('translate.errUnreachable'));
   } finally {
     clearTimeout(timeout);
     options.signal?.removeEventListener('abort', onCallerAbort);
@@ -108,15 +107,15 @@ async function errorMessage(response: Response): Promise<string> {
 }
 
 function friendlyErrorMessage(status: number): string {
-  if (status === 413) return 'That file is too large.';
-  if (status === 415) return "That file type isn't supported.";
-  if (status === 422) return 'That text or language is not valid.';
-  if (status === 502) return 'The translation service had a problem. Please try again.';
-  if (status === 503) return "This feature isn't available on the server right now.";
-  if (status === 504) return 'The translation took too long. Please try again.';
-  if (status === 429) return 'Too many requests. Please wait a moment and try again.';
-  if (status >= 500) return 'The server ran into an error. Please try again.';
-  return 'Something went wrong. Please try again.';
+  if (status === 413) return t('translate.errTooLarge');
+  if (status === 415) return t('translate.errUnsupportedType');
+  if (status === 422) return t('translate.errInvalid');
+  if (status === 502) return t('translate.errBadGateway');
+  if (status === 503) return t('translate.errUnavailable');
+  if (status === 504) return t('translate.errGatewayTimeout');
+  if (status === 429) return t('translate.errTooMany');
+  if (status >= 500) return t('translate.errServer');
+  return t('translate.errGeneric');
 }
 
 function fileField(form: FormData, file: UploadFile) {

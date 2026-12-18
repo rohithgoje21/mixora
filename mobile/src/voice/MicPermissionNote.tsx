@@ -3,7 +3,8 @@ import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useThemeColor } from '@/src/components/Themed';
 import type { MicPermission } from './useVoiceCapture';
-import { MIC_DENIED_HELP, MIC_REASON } from './voiceMessages';
+import { useT } from '@/src/i18n';
+import { micDeniedHelp, micReason } from './voiceMessages';
 
 type Props = { permission: MicPermission; compact?: boolean };
 
@@ -12,6 +13,7 @@ type Props = { permission: MicPermission; compact?: boolean };
  * system prompt). After a denial: how to turn it back on.
  */
 export function MicPermissionNote({ permission, compact }: Props) {
+  const t = useT();
   const mutedText = useThemeColor({}, 'mutedText');
   const danger = useThemeColor({}, 'danger');
   const tint = useThemeColor({}, 'tint');
@@ -22,22 +24,22 @@ export function MicPermissionNote({ permission, compact }: Props) {
     return (
       <View style={styles.row}>
         <Ionicons name="mic-outline" size={14} color={mutedText} />
-        <Text style={[styles.text, { color: mutedText }]}>{MIC_REASON}</Text>
+        <Text style={[styles.text, { color: mutedText }]}>{micReason()}</Text>
       </View>
     );
   }
 
   return (
     <View style={styles.denied}>
-      {!compact && <Text style={[styles.text, { color: danger }]}>{MIC_DENIED_HELP}</Text>}
+      {!compact && <Text style={[styles.text, { color: danger }]}>{micDeniedHelp()}</Text>}
       <Pressable
         onPress={() => Linking.openSettings()}
         accessibilityRole="button"
-        accessibilityLabel="Open app settings to allow the microphone"
+        accessibilityLabel={t('voice.openSettingsLabel')}
         style={styles.settingsButton}
         hitSlop={8}>
         <Ionicons name="settings-outline" size={16} color={tint} />
-        <Text style={[styles.settingsLabel, { color: tint }]}>Open settings</Text>
+        <Text style={[styles.settingsLabel, { color: tint }]}>{t('voice.openSettings')}</Text>
       </Pressable>
     </View>
   );

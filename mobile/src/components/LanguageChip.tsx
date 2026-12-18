@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { getLanguageColor } from '@/src/constants/languageColors';
+import { useT } from '@/src/i18n';
 import { useColorScheme } from './useColorScheme';
 
 type Props = {
@@ -13,6 +14,7 @@ type Props = {
 };
 
 export function LanguageChip({ language, onPress, selected, dimmed, note }: Props) {
+  const t = useT();
   const scheme = useColorScheme();
   const colors = getLanguageColor(language, scheme);
 
@@ -23,7 +25,7 @@ export function LanguageChip({ language, onPress, selected, dimmed, note }: Prop
       onPress={onPress}
       accessibilityRole={onPress ? 'button' : undefined}
       accessibilityLabel={
-        onPress ? `Filter by ${language}` : note ? `${language}, ${note}` : language
+        onPress ? t('results.filterBy', { language }) : note ? `${language}, ${note}` : language
       }
       hitSlop={6}
       style={[

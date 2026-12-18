@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { ApiError, extractDocument, translateParagraphs } from '@/src/api/client';
 import type { UploadFile } from '@/src/api/types';
+import { t } from '@/src/i18n';
 import { deleteTempFile } from '@/src/photo/tempFiles';
 import { getSettings } from '@/src/storage/settings';
 import { hasReachedDailyLimit, recordTranslation } from '@/src/storage/usage';
@@ -90,7 +91,7 @@ export function useDocumentTranslation() {
         );
         if (ctrl.signal.aborted) return;
         if (translated.length !== chunk.length) {
-          throw new ApiError('The server sent back an incomplete translation. Please try again.');
+          throw new ApiError(t('document.incomplete'));
         }
         current = {
           ...current,
@@ -101,7 +102,7 @@ export function useDocumentTranslation() {
       } catch (err) {
         // Cancel already updated the screen.
         if (ctrl.signal.aborted) return;
-        fail('translate', messageFrom(err, 'Translation failed. Please try again.'));
+        fail('translate', messageFrom(err, t('document.translateFailed')));
         return;
       }
     }
@@ -136,7 +137,7 @@ export function useDocumentTranslation() {
       const paragraphs = extracted.paragraphs.map((p) => p.trim()).filter(Boolean);
       if (paragraphs.length === 0) {
         setPhase('idle');
-        setMessage('No text was found in that document.');
+        setMessage(t('document.noText'));
         return;
       }
       const loaded: LoadedDocument = {
@@ -149,7 +150,7 @@ export function useDocumentTranslation() {
       await startTranslation(loaded, target);
     } catch (err) {
       if (ctrl.signal.aborted) return;
-      fail('extract', messageFrom(err, "Couldn't read that document. Please try again."));
+      fail('extract', messageFrom(err, t('document.readFailed')));
     }
   }
 
@@ -164,7 +165,7 @@ export function useDocumentTranslation() {
     try {
       picked = await pickDocument();
     } catch {
-      setMessage("Couldn't open the file picker. Please try again.");
+      setMessage(t('document.pickerFailed'));
       return;
     }
     if (picked.status === 'canceled') return;
@@ -187,7 +188,7 @@ export function useDocumentTranslation() {
       deleteTempFile(pendingFile.current?.uri);
       pendingFile.current = null;
       setPhase('idle');
-      setMessage('Cancelled.');
+      setMessage(t('document.cancelled'));
     } else {
       setPhase('stopped');
     }

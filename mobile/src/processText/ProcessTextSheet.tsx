@@ -19,7 +19,7 @@ import { LanguagePickerModal } from '@/src/components/LanguagePickerModal';
 import { ResultCard } from '@/src/components/ResultCard';
 import { useThemeColor } from '@/src/components/Themed';
 import { ThemePreferenceProvider } from '@/src/hooks/ThemePreferenceContext';
-import { loadAppLanguage } from '@/src/i18n';
+import { loadAppLanguage, useT } from '@/src/i18n';
 import { getSettings } from '@/src/storage/settings';
 import { DAILY_LIMIT } from '@/src/storage/usage';
 import { MAX_INPUT_LENGTH, translateAndSave } from '@/src/translation/translateAndSave';
@@ -50,6 +50,7 @@ export function ProcessTextSheet(props: ProcessTextProps) {
 }
 
 function Sheet({ text: initialText, readOnly, fromClipboard }: ProcessTextProps) {
+  const t = useT();
   const insets = useSafeAreaInsets();
   const background = useThemeColor({}, 'background');
   const text = useThemeColor({}, 'text');
@@ -162,7 +163,7 @@ function Sheet({ text: initialText, readOnly, fromClipboard }: ProcessTextProps)
         style={StyleSheet.absoluteFill}
         onPress={() => closeProcessText()}
         accessibilityRole="button"
-        accessibilityLabel="Close"
+        accessibilityLabel={t('common.close')}
       />
 
       <View
@@ -177,7 +178,7 @@ function Sheet({ text: initialText, readOnly, fromClipboard }: ProcessTextProps)
           <Pressable
             onPress={() => closeProcessText()}
             accessibilityRole="button"
-            accessibilityLabel="Close"
+            accessibilityLabel={t('common.close')}
             hitSlop={12}
             style={styles.iconButton}>
             <Ionicons name="close" size={24} color={mutedText} />
@@ -191,11 +192,11 @@ function Sheet({ text: initialText, readOnly, fromClipboard }: ProcessTextProps)
           <View style={[styles.selectedBox, { backgroundColor: card, borderColor: border }]}>
             <Text style={[styles.selectedText, { color: mutedText }]} numberOfLines={4}>
               {!textReady
-                ? 'Reading what you copied…'
+                ? t('sheet.reading')
                 : isEmpty
                   ? fromClipboard
-                    ? 'Nothing is copied right now. Copy some text, then tap the tile again.'
-                    : 'No text was selected.'
+                    ? t('sheet.nothingCopied')
+                    : t('sheet.noText')
                   : selectedText}
             </Text>
           </View>
@@ -203,10 +204,10 @@ function Sheet({ text: initialText, readOnly, fromClipboard }: ProcessTextProps)
           {isTooLong ? (
             <View style={[styles.messageBox, { borderColor: border }]}>
               <Text style={{ color: text }}>
-                This selection is {selectedText.length.toLocaleString()} characters long. Mixora
-                translates up to {MAX_INPUT_LENGTH.toLocaleString()} at a time -- select a shorter
-                part, or open it in Mixora to translate the first{' '}
-                {MAX_INPUT_LENGTH.toLocaleString()}.
+                {t('sheet.tooLong', {
+                  length: selectedText.length.toLocaleString(),
+                  max: MAX_INPUT_LENGTH.toLocaleString(),
+                })}
               </Text>
             </View>
           ) : isEmpty ? null : (
@@ -215,10 +216,12 @@ function Sheet({ text: initialText, readOnly, fromClipboard }: ProcessTextProps)
                 onPress={() => setPickerOpen(true)}
                 disabled={!targetLanguage}
                 accessibilityRole="button"
-                accessibilityLabel={`Target language: ${targetLanguage ?? 'loading'}`}
+                accessibilityLabel={t('sheet.targetLanguage', {
+                  language: targetLanguage ?? t('sheet.loadingShort'),
+                })}
                 style={[styles.languageButton, { borderColor: border, backgroundColor: card }]}>
                 <Text style={[styles.languageLabel, { color: text }]} numberOfLines={1}>
-                  Translate into:{' '}
+                  {t('sheet.translateInto')}{' '}
                   <Text style={{ fontWeight: '700' }}>{targetLanguage ?? '...'}</Text>
                 </Text>
                 <Ionicons name="chevron-down" size={18} color={mutedText} />
@@ -227,15 +230,14 @@ function Sheet({ text: initialText, readOnly, fromClipboard }: ProcessTextProps)
               {status === 'loading' && (
                 <View style={styles.loading}>
                   <ActivityIndicator color={tint} />
-                  <Text style={{ color: mutedText, marginTop: 8 }}>Translating...</Text>
+                  <Text style={{ color: mutedText, marginTop: 8 }}>{t('sheet.translating')}</Text>
                 </View>
               )}
 
               {status === 'limit-reached' && (
                 <View style={[styles.messageBox, { borderColor: border }]}>
                   <Text style={{ color: mutedText }}>
-                    You&apos;ve reached today&apos;s limit of {DAILY_LIMIT} translations. Please
-                    try again tomorrow.
+                    {t('sheet.limitReached', { limit: DAILY_LIMIT })}
                   </Text>
                 </View>
               )}
@@ -247,7 +249,7 @@ function Sheet({ text: initialText, readOnly, fromClipboard }: ProcessTextProps)
                     onPress={() => targetLanguage && runTranslation(targetLanguage)}
                     accessibilityRole="button"
                     style={styles.retryButton}>
-                    <Text style={{ color: tint, fontWeight: '700' }}>Retry</Text>
+                    <Text style={{ color: tint, fontWeight: '700' }}>{t('common.retry')}</Text>
                   </Pressable>
                 </View>
               )}
@@ -273,7 +275,7 @@ function Sheet({ text: initialText, readOnly, fromClipboard }: ProcessTextProps)
               accessibilityRole="button"
               style={[styles.primaryButton, { backgroundColor: tint }]}>
               <Ionicons name="swap-horizontal" size={18} color="#fff" />
-              <Text style={styles.primaryLabel}>Replace with translation</Text>
+              <Text style={styles.primaryLabel}>{t('sheet.replace')}</Text>
             </Pressable>
           )}
           {!isEmpty && (
@@ -282,7 +284,7 @@ function Sheet({ text: initialText, readOnly, fromClipboard }: ProcessTextProps)
               accessibilityRole="button"
               style={[styles.secondaryButton, { borderColor: border }]}>
               <Ionicons name="open-outline" size={18} color={tint} />
-              <Text style={[styles.secondaryLabel, { color: tint }]}>Open in Mixora</Text>
+              <Text style={[styles.secondaryLabel, { color: tint }]}>{t('sheet.openInMixora')}</Text>
             </Pressable>
           )}
         </View>

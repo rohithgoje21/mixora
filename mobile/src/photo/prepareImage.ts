@@ -1,5 +1,6 @@
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 
+import { t } from '@/src/i18n';
 import { deleteTempFile, fileSize, toFileUri } from './tempFiles';
 
 // The backend accepts JPEG or PNG up to 5 MB.
@@ -35,7 +36,7 @@ export async function prepareImageForUpload(sourceUri: string): Promise<string> 
         image.release();
       }
     } catch {
-      throw new ImagePrepareError("Couldn't open that image. Please try another one.");
+      throw new ImagePrepareError(t('photo.prepareFailed'));
     } finally {
       context.release();
     }
@@ -43,5 +44,5 @@ export async function prepareImageForUpload(sourceUri: string): Promise<string> 
     if (size !== null && size <= MAX_UPLOAD_BYTES) return savedUri;
     deleteTempFile(savedUri);
   }
-  throw new ImagePrepareError('That photo is too large. Please try a smaller one.');
+  throw new ImagePrepareError(t('photo.tooLarge'));
 }

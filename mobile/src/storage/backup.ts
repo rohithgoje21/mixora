@@ -2,6 +2,7 @@ import * as DocumentPicker from 'expo-document-picker';
 import { Directory, File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 
+import { t } from '@/src/i18n';
 import { deleteTempFile } from '@/src/photo/tempFiles';
 import { getHistory, saveHistory } from './history';
 import type { HistoryEntry } from './types';
@@ -27,9 +28,9 @@ function today(): string {
 /** Writes History to a JSON file and opens the share sheet to keep it. */
 export async function exportHistory(): Promise<number> {
   const history = await getHistory();
-  if (history.length === 0) throw new BackupError('There is nothing in History to back up yet.');
+  if (history.length === 0) throw new BackupError(t('backup.nothingToBackUp'));
   if (!(await Sharing.isAvailableAsync())) {
-    throw new BackupError('Sharing files isn’t available on this phone.');
+    throw new BackupError(t('backup.sharingUnavailable'));
   }
   const backup: BackupFile = {
     app: 'mixora',
@@ -45,7 +46,7 @@ export async function exportHistory(): Promise<number> {
   await file.write(JSON.stringify(backup));
   await Sharing.shareAsync(file.uri, {
     mimeType: 'application/json',
-    dialogTitle: 'Save your Mixora backup',
+    dialogTitle: t('backup.shareTitle'),
   });
   return history.length;
 }
@@ -77,18 +78,18 @@ export async function importHistory(): Promise<number | null> {
 
   let parsed: unknown;
   try {
-    if ((asset.size ?? 0) > MAX_BACKUP_BYTES) throw new BackupError('That file is too large.');
+    if ((asset.size ?? 0) > MAX_BACKUP_BYTES) throw new BackupError(t('backup.tooLarge'));
     parsed = JSON.parse(await new File(asset.uri).text());
   } catch (err) {
     if (err instanceof BackupError) throw err;
-    throw new BackupError('That file isn’t a Mixora backup.');
+    throw new BackupError(t('backup.notABackup'));
   } finally {
     deleteTempFile(asset.uri);
   }
 
   const backup = parsed as Partial<BackupFile>;
   if (backup?.app !== 'mixora' || backup.kind !== 'history-backup' || !Array.isArray(backup.history)) {
-    throw new BackupError('That file isn’t a Mixora backup.');
+    throw new BackupError(t('backup.notABackup'));
   }
 
   const existing = await getHistory();

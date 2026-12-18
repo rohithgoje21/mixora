@@ -21,12 +21,14 @@ import { shareDocx } from '@/src/document/documentFiles';
 import { ProgressCard } from '@/src/document/ProgressCard';
 import { ResultParagraphRow } from '@/src/document/ResultParagraphRow';
 import { useDocumentTranslation } from '@/src/document/useDocumentTranslation';
+import { useT } from '@/src/i18n';
 import { ActionButton } from '@/src/photo/ActionButton';
 import { useServerFeature } from '@/src/photo/useServerFeature';
 import { getSettings } from '@/src/storage/settings';
 import { DAILY_LIMIT } from '@/src/storage/usage';
 
 export default function DocumentScreen() {
+  const t = useT();
   const background = useThemeColor({}, 'background');
   const text = useThemeColor({}, 'text');
   const mutedText = useThemeColor({}, 'mutedText');
@@ -98,7 +100,7 @@ export default function DocumentScreen() {
     try {
       await Share.share({ message: translationText, title: doc?.name });
     } catch {
-      setActionError("Couldn't open the share menu. Please try again.");
+      setActionError(t('document.shareFailed'));
     }
   }
 
@@ -115,7 +117,7 @@ export default function DocumentScreen() {
       setActionError(
         err instanceof ApiError || err instanceof Error
           ? err.message
-          : "Couldn't save the document. Please try again."
+          : t('document.saveFailed')
       );
     } finally {
       setSavingDocx(false);
@@ -128,7 +130,9 @@ export default function DocumentScreen() {
         onPress={() => setPickerOpen(true)}
         disabled={busy}
         accessibilityRole="button"
-        accessibilityLabel={`Target language: ${target ?? 'loading'}`}
+        accessibilityLabel={t('document.targetA11y', {
+          language: target ?? t('document.loading'),
+        })}
         accessibilityState={{ disabled: busy }}
         style={[
           styles.languageButton,
@@ -136,7 +140,7 @@ export default function DocumentScreen() {
           busy && styles.disabled,
         ]}>
         <Text style={[styles.languageLabel, { color: text }]} numberOfLines={1}>
-          Translate into: <Text style={styles.bold}>{target ?? '…'}</Text>
+          {t('document.translateIntoLabel')} <Text style={styles.bold}>{target ?? '…'}</Text>
         </Text>
         <Ionicons name="chevron-down" size={18} color={mutedText} />
       </Pressable>
@@ -144,7 +148,7 @@ export default function DocumentScreen() {
       {!busy && (
         <ActionButton
           icon="document-text-outline"
-          label={doc ? 'Choose another document' : 'Choose a document'}
+          label={doc ? t('document.chooseAnother') : t('document.choose')}
           onPress={handleChoose}
           disabled={!target}
           primary={!doc}
@@ -152,7 +156,7 @@ export default function DocumentScreen() {
       )}
       {!doc && !busy && (
         <Text style={[styles.note, { color: mutedText }]}>
-          PDF, Word (.docx) or text (.txt), up to 10 MB. The first 10 pages are translated.
+          {t('document.formats')}
         </Text>
       )}
 
@@ -163,17 +167,20 @@ export default function DocumentScreen() {
       {phase === 'limit-reached' && (
         <View style={[styles.box, { borderColor: border }]}>
           <Text style={[styles.body, { color: mutedText }]}>
-            You’ve reached today’s limit of {DAILY_LIMIT} translations. Please try again tomorrow.
+            {t('screens.limitReached', { limit: DAILY_LIMIT })}
           </Text>
         </View>
       )}
 
       {phase === 'extracting' && (
-        <ProgressCard label="Reading the document…" progress={null} onCancel={cancel} />
+        <ProgressCard label={t('document.reading')} progress={null} onCancel={cancel} />
       )}
       {phase === 'translating' && job && (
         <ProgressCard
-          label={`Translating part ${Math.min(job.done + 1, job.chunks.length)} of ${job.chunks.length}`}
+          label={t('document.translatingPart', {
+            part: Math.min(job.done + 1, job.chunks.length),
+            total: job.chunks.length,
+          })}
           progress={job.done / job.chunks.length}
           onCancel={cancel}
         />
@@ -185,9 +192,9 @@ export default function DocumentScreen() {
           <Pressable
             onPress={() => target && retry(target)}
             accessibilityRole="button"
-            accessibilityLabel="Retry"
+            accessibilityLabel={t('common.retry')}
             style={styles.linkButton}>
-            <Text style={[styles.linkLabel, { color: tint }]}>Retry</Text>
+            <Text style={[styles.linkLabel, { color: tint }]}>{t('common.retry')}</Text>
           </Pressable>
         </View>
       )}
@@ -195,15 +202,15 @@ export default function DocumentScreen() {
       {phase === 'stopped' && job && (
         <View style={[styles.box, { borderColor: border }]}>
           <Text style={[styles.body, { color: text }]}>
-            Translation stopped after part {job.done} of {job.chunks.length}.
+            {t('document.stopped', { done: job.done, total: job.chunks.length })}
           </Text>
           {!targetChanged && (
             <Pressable
               onPress={() => target && retry(target)}
               accessibilityRole="button"
-              accessibilityLabel="Resume translation"
+              accessibilityLabel={t('document.resumeA11y')}
               style={styles.linkButton}>
-              <Text style={[styles.linkLabel, { color: tint }]}>Resume</Text>
+              <Text style={[styles.linkLabel, { color: tint }]}>{t('document.resume')}</Text>
             </Pressable>
           )}
         </View>
@@ -212,7 +219,7 @@ export default function DocumentScreen() {
       {targetChanged && target && (
         <ActionButton
           icon="language-outline"
-          label={`Translate into ${target}`}
+          label={t('document.translateInto', { language: target })}
           onPress={() => translateInto(target)}
           primary
         />
@@ -222,13 +229,12 @@ export default function DocumentScreen() {
         <View style={[styles.box, { borderColor: border, backgroundColor: card }]}>
           {doc.truncated && (
             <Text style={[styles.note, { color: mutedText }]}>
-              This document is long, so only the first 10 pages (or 20,000 characters) were
-              translated.
+              {t('document.truncated')}
             </Text>
           )}
           {doc.ocrUsed && (
             <Text style={[styles.note, { color: mutedText }]}>
-              This was read from a scanned page, so some words may be wrong.
+              {t('document.ocrUsed')}
             </Text>
           )}
         </View>
@@ -238,20 +244,20 @@ export default function DocumentScreen() {
         <View style={styles.actions}>
           <SmallAction
             icon={copied ? 'checkmark' : 'copy-outline'}
-            label={copied ? 'Copied' : 'Copy all'}
-            accessibilityLabel="Copy all translated text"
+            label={copied ? t('document.copied') : t('document.copyAll')}
+            accessibilityLabel={t('document.copyAllA11y')}
             onPress={handleCopy}
           />
           <SmallAction
             icon="share-outline"
-            label="Share as text"
-            accessibilityLabel="Share translation as text"
+            label={t('document.shareText')}
+            accessibilityLabel={t('document.shareTextA11y')}
             onPress={handleShareText}
           />
           <SmallAction
             icon="document-outline"
-            label={savingDocx ? 'Saving…' : 'Save as DOCX'}
-            accessibilityLabel="Save as a Word document"
+            label={savingDocx ? t('document.saving') : t('document.saveDocx')}
+            accessibilityLabel={t('document.saveDocxA11y')}
             onPress={handleSaveDocx}
             busy={savingDocx}
           />
@@ -275,19 +281,19 @@ export default function DocumentScreen() {
           {available === null ? (
             <View style={styles.centered}>
               <ActivityIndicator color={tint} />
-              <Text style={[styles.body, { color: mutedText }]}>Checking the server…</Text>
+              <Text style={[styles.body, { color: mutedText }]}>{t('screens.checkingServer')}</Text>
             </View>
           ) : (
             <View style={[styles.box, { borderColor: border, backgroundColor: card }]}>
               <Text style={[styles.body, { color: text }]}>
-                Document translation isn’t available on this server right now.
+                {t('document.unavailable')}
               </Text>
               <Pressable
                 onPress={recheck}
                 accessibilityRole="button"
-                accessibilityLabel="Check again"
+                accessibilityLabel={t('screens.checkAgain')}
                 style={styles.linkButton}>
-                <Text style={[styles.linkLabel, { color: tint }]}>Check again</Text>
+                <Text style={[styles.linkLabel, { color: tint }]}>{t('screens.checkAgain')}</Text>
               </Pressable>
             </View>
           )}

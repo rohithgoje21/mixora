@@ -1,5 +1,7 @@
 import * as Speech from 'expo-speech';
 
+import { t } from '@/src/i18n';
+
 export type SpeakResult = { ok: true } | { ok: false; message: string };
 
 function primarySubtag(bcp47: string): string {
@@ -32,7 +34,7 @@ export async function speakText(
   if (!available) {
     return {
       ok: false,
-      message: `No ${languageName} voice on this phone. You can add one in your phone's text-to-speech settings.`,
+      message: t('translate.noVoice', { language: languageName }),
     };
   }
 

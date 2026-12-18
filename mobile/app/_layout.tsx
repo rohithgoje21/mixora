@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 
 import { useColorScheme } from '@/src/components/useColorScheme';
 import { ThemePreferenceProvider } from '@/src/hooks/ThemePreferenceContext';
-import { loadAppLanguage } from '@/src/i18n';
+import { loadAppLanguage, useT } from '@/src/i18n';
 import { ShareIntentHandler } from '@/src/share/ShareIntentHandler';
 
 export { ErrorBoundary } from 'expo-router';
@@ -26,13 +26,14 @@ export default function RootLayout() {
 
 function RootLayoutNav() {
   const colorScheme = useColorScheme();
+  const t = useT();
 
   return (
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
       <Stack>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="photo" options={{ title: 'Photo translation' }} />
-        <Stack.Screen name="document" options={{ title: 'Document translation' }} />
+        <Stack.Screen name="photo" options={{ title: t('screens.photoTitle') }} />
+        <Stack.Screen name="document" options={{ title: t('screens.documentTitle') }} />
         <Stack.Screen name="conversation" options={{ headerShown: false }} />
       </Stack>
       <ShareIntentHandler />

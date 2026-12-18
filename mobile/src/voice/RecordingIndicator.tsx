@@ -2,11 +2,13 @@ import { useEffect, useState } from 'react';
 import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
 
 import { useThemeColor } from '@/src/components/Themed';
+import { useT } from '@/src/i18n';
 
 type Props = { label: string };
 
 /** A pulsing red dot with a label, shown while the microphone is on. */
 export function RecordingIndicator({ label }: Props) {
+  const t = useT();
   const danger = useThemeColor({}, 'danger');
   const text = useThemeColor({}, 'text');
   const [opacity] = useState(() => new Animated.Value(1));
@@ -33,7 +35,7 @@ export function RecordingIndicator({ label }: Props) {
   }, [opacity]);
 
   return (
-    <View style={styles.row} accessibilityRole="text" accessibilityLabel={`Microphone on. ${label}`}>
+    <View style={styles.row} accessibilityRole="text" accessibilityLabel={t('voice.micOn', { label })}>
       <Animated.View style={[styles.dot, { backgroundColor: danger, opacity }]} />
       <Text style={[styles.label, { color: text }]}>{label}</Text>
     </View>

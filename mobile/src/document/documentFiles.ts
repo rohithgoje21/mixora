@@ -3,6 +3,7 @@ import { Directory, File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 
 import type { UploadFile } from '@/src/api/types';
+import { t } from '@/src/i18n';
 import { deleteTempFile, fileSize } from '@/src/photo/tempFiles';
 
 // The backend accepts documents up to 10 MB.
@@ -44,7 +45,7 @@ export async function pickDocument(): Promise<PickedDocument> {
       : byExtension;
   if (!mimeType) {
     deleteTempFile(asset.uri);
-    return { status: 'rejected', message: 'Please choose a PDF, Word (.docx) or text (.txt) file.' };
+    return { status: 'rejected', message: t('document.chooseFileType') };
   }
 
   const size = asset.size ?? fileSize(asset.uri);
@@ -52,7 +53,7 @@ export async function pickDocument(): Promise<PickedDocument> {
     deleteTempFile(asset.uri);
     return {
       status: 'rejected',
-      message: 'That file is larger than 10 MB. Please choose a smaller document.',
+      message: t('document.fileTooLarge'),
     };
   }
   return { status: 'picked', file: { uri: asset.uri, name: asset.name, mimeType } };
@@ -82,7 +83,7 @@ function safeFileName(name: string): string {
 /** Writes the .docx bytes to a cache file and opens the share sheet to save or open it. */
 export async function shareDocx(bytes: ArrayBuffer, baseName: string): Promise<void> {
   if (!(await Sharing.isAvailableAsync())) {
-    throw new Error('Sharing files isn’t available on this phone.');
+    throw new Error(t('backup.sharingUnavailable'));
   }
   clearExportedDocuments();
   const directory = exportDirectory();
@@ -92,6 +93,6 @@ export async function shareDocx(bytes: ArrayBuffer, baseName: string): Promise<v
   await file.write(new Uint8Array(bytes));
   await Sharing.shareAsync(file.uri, {
     mimeType: DOCX_MIME,
-    dialogTitle: 'Save or open the translated document',
+    dialogTitle: t('document.saveDialogTitle'),
   });
 }

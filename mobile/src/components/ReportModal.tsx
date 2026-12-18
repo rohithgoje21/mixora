@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
+import { useT } from '@/src/i18n';
 import { useThemeColor } from './Themed';
 
 type Props = {
@@ -10,6 +11,7 @@ type Props = {
 };
 
 export function ReportModal({ visible, onClose, onSubmit }: Props) {
+  const t = useT();
   const background = useThemeColor({}, 'background');
   const border = useThemeColor({}, 'border');
   const text = useThemeColor({}, 'text');
@@ -38,24 +40,24 @@ export function ReportModal({ visible, onClose, onSubmit }: Props) {
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.backdrop}>
         <View style={[styles.sheet, { backgroundColor: background, borderColor: border }]}>
-          <Text style={[styles.title, { color: text }]}>Report this translation</Text>
+          <Text style={[styles.title, { color: text }]}>{t('results.reportTitle')}</Text>
           <Text style={[styles.subtitle, { color: mutedText }]}>
-            Tell us what’s wrong (optional), so we can look into it.
+            {t('results.reportSubtitle')}
           </Text>
           <TextInput
             value={reason}
             onChangeText={setReason}
-            placeholder="What's wrong with this translation?"
+            placeholder={t('results.reportPlaceholder')}
             placeholderTextColor={mutedText}
             style={[styles.input, { color: text, borderColor: border }]}
             multiline
             numberOfLines={3}
             maxLength={500}
-            accessibilityLabel="Reason for reporting"
+            accessibilityLabel={t('results.reportReason')}
           />
-          {status === 'sent' && <Text style={{ color: tint }}>Thanks, we’ll look into it.</Text>}
+          {status === 'sent' && <Text style={{ color: tint }}>{t('results.reportThanks')}</Text>}
           {status === 'error' && (
-            <Text style={{ color: danger }}>Could not send the report. Try again.</Text>
+            <Text style={{ color: danger }}>{t('results.reportError')}</Text>
           )}
           <View style={styles.row}>
             <Pressable
@@ -63,7 +65,7 @@ export function ReportModal({ visible, onClose, onSubmit }: Props) {
               accessibilityRole="button"
               style={styles.button}
               disabled={status === 'sending'}>
-              <Text style={{ color: mutedText, fontWeight: '600' }}>Cancel</Text>
+              <Text style={{ color: mutedText, fontWeight: '600' }}>{t('common.cancel')}</Text>
             </Pressable>
             <Pressable
               onPress={handleSubmit}
@@ -71,7 +73,7 @@ export function ReportModal({ visible, onClose, onSubmit }: Props) {
               style={styles.button}
               disabled={status === 'sending'}>
               <Text style={{ color: tint, fontWeight: '700' }}>
-                {status === 'sending' ? 'Sending...' : 'Submit'}
+                {status === 'sending' ? t('results.sending') : t('results.submit')}
               </Text>
             </Pressable>
           </View>

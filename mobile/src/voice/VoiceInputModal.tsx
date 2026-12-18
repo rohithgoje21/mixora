@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Language } from '@/src/api/types';
 import { LanguagePickerModal } from '@/src/components/LanguagePickerModal';
 import { useThemeColor } from '@/src/components/Themed';
+import { useT } from '@/src/i18n';
 import { useCapabilities } from '@/src/hooks/useCapabilities';
 import { getSettings, updateSettings } from '@/src/storage/settings';
 import { MicPermissionNote } from './MicPermissionNote';
@@ -36,6 +37,7 @@ export function VoiceInputModal({ visible, onClose, onDone, languages }: Props) 
 }
 
 function VoiceInputSheet({ onClose, onDone, languages }: Omit<Props, 'visible'>) {
+  const t = useT();
   const background = useThemeColor({}, 'background');
   const text = useThemeColor({}, 'text');
   const mutedText = useThemeColor({}, 'mutedText');
@@ -67,8 +69,8 @@ function VoiceInputSheet({ onClose, onDone, languages }: Omit<Props, 'visible'>)
   const quickLabel = quickLanguage
     ? speechLanguage
       ? quickLanguage.name
-      : `${quickLanguage.name} (phone language)`
-    : `Phone language (${quickBcp47})`;
+      : t('voice.phoneLanguageNamed', { name: quickLanguage.name })
+    : t('voice.phoneLanguageCode', { code: quickBcp47 });
 
   const busy = capture.isBusy;
   const canUse = capture.status === 'done' && capture.transcript.length > 0;
@@ -89,7 +91,7 @@ function VoiceInputSheet({ onClose, onDone, languages }: Omit<Props, 'visible'>)
     capture.start({
       mode,
       lang: quickBcp47,
-      languageLabel: quickLanguage?.name ?? 'this language',
+      languageLabel: quickLanguage?.name ?? t('voice.thisLanguage'),
     });
   }
 
@@ -110,26 +112,26 @@ function VoiceInputSheet({ onClose, onDone, languages }: Omit<Props, 'visible'>)
 
   const placeholder =
     capture.status === 'recording'
-      ? 'Recording… tap Stop when you finish. The words appear after.'
+      ? t('voice.placeholderRecording')
       : mode === 'quick'
-        ? 'Tap the mic and start speaking. Your words appear here as you talk.'
-        : 'Tap the mic and speak. Switch languages as much as you like.';
+        ? t('voice.placeholderQuick')
+        : t('voice.placeholderMixed');
 
   return (
     <View style={styles.container}>
       <Pressable
         style={styles.backdrop}
         onPress={busy ? undefined : handleCancel}
-        accessibilityLabel="Close voice input">
+        accessibilityLabel={t('voice.close')}>
         <View />
       </Pressable>
       <View style={[styles.sheet, { backgroundColor: background, paddingBottom: 16 + insets.bottom }]}>
         <View style={[styles.header, { borderColor: border }]}>
-          <Text style={[styles.title, { color: text }]}>Speak to type</Text>
+          <Text style={[styles.title, { color: text }]}>{t('voice.title')}</Text>
           <Pressable
             onPress={handleCancel}
             accessibilityRole="button"
-            accessibilityLabel="Close voice input"
+            accessibilityLabel={t('voice.close')}
             style={styles.iconButton}
             hitSlop={8}>
             <Ionicons name="close" size={24} color={mutedText} />
@@ -149,11 +151,11 @@ function VoiceInputSheet({ onClose, onDone, languages }: Omit<Props, 'visible'>)
                     accessibilityRole="button"
                     accessibilityState={{ selected, disabled: busy }}
                     accessibilityLabel={
-                      option === 'quick' ? 'Quick mode: one language' : 'Mixed mode: several languages'
+                      option === 'quick' ? t('voice.quickLabel') : t('voice.mixedLabel')
                     }
                     style={[styles.segmentButton, selected && { backgroundColor: tint }]}>
                     <Text style={[styles.segmentLabel, { color: selected ? '#fff' : text }]}>
-                      {option === 'quick' ? 'Quick' : 'Mixed'}
+                      {option === 'quick' ? t('voice.quick') : t('voice.mixed')}
                     </Text>
                   </Pressable>
                 );
@@ -161,14 +163,12 @@ function VoiceInputSheet({ onClose, onDone, languages }: Omit<Props, 'visible'>)
             </View>
           ) : (
             <Text style={[styles.note, { color: mutedText }]}>
-              Mixed-language voice isn’t available on this server, so speak one language at a time.
+              {t('voice.noMixed')}
             </Text>
           )}
 
           <Text style={[styles.note, { color: mutedText }]}>
-            {mode === 'quick'
-              ? 'One language, words appear as you speak. Uses your phone’s speech recognizer.'
-              : 'For speech that switches languages. Up to 1 minute; the recording is sent to the Mixora server to be written out, then deleted.'}
+            {mode === 'quick' ? t('voice.quickNote') : t('voice.mixedNote')}
           </Text>
 
           {mode === 'quick' && (
@@ -176,14 +176,14 @@ function VoiceInputSheet({ onClose, onDone, languages }: Omit<Props, 'visible'>)
               onPress={() => setPickerOpen(true)}
               disabled={busy}
               accessibilityRole="button"
-              accessibilityLabel={`Spoken language: ${quickLabel}. Change`}
+              accessibilityLabel={t('voice.spokenLabel', { language: quickLabel })}
               style={[
                 styles.languageButton,
                 { borderColor: border, backgroundColor: card },
                 busy && styles.disabled,
               ]}>
               <Text style={[styles.languageLabel, { color: text }]} numberOfLines={1}>
-                I’m speaking: <Text style={styles.bold}>{quickLabel}</Text>
+                {t('voice.speaking')}<Text style={styles.bold}>{quickLabel}</Text>
               </Text>
               <Ionicons name="chevron-down" size={18} color={mutedText} />
             </Pressable>
@@ -202,10 +202,13 @@ function VoiceInputSheet({ onClose, onDone, languages }: Omit<Props, 'visible'>)
           </ScrollView>
 
           <View style={styles.statusRow}>
-            {capture.status === 'listening' && <RecordingIndicator label="Listening… speak now" />}
+            {capture.status === 'listening' && <RecordingIndicator label={t('voice.listening')} />}
             {capture.status === 'recording' && (
               <RecordingIndicator
-                label={`Recording ${formatSeconds(capture.elapsed)} / ${formatSeconds(capture.maxSeconds)}`}
+                label={t('voice.recording', {
+                  elapsed: formatSeconds(capture.elapsed),
+                  max: formatSeconds(capture.maxSeconds),
+                })}
               />
             )}
             {(capture.status === 'starting' ||
@@ -215,16 +218,16 @@ function VoiceInputSheet({ onClose, onDone, languages }: Omit<Props, 'visible'>)
                 <ActivityIndicator color={tint} />
                 <Text style={[styles.note, { color: mutedText }]}>
                   {capture.status === 'starting'
-                    ? 'Starting the microphone…'
+                    ? t('voice.starting')
                     : capture.status === 'stopping'
-                      ? 'Finishing…'
-                      : 'Transcribing…'}
+                      ? t('voice.finishing')
+                      : t('voice.transcribing')}
                 </Text>
               </View>
             )}
             {capture.status === 'done' && capture.detectedLanguage && (
               <Text style={[styles.note, { color: mutedText }]}>
-                Detected: {capture.detectedLanguage}
+                {t('voice.detected', { language: capture.detectedLanguage })}
               </Text>
             )}
           </View>
@@ -244,10 +247,10 @@ function VoiceInputSheet({ onClose, onDone, languages }: Omit<Props, 'visible'>)
               accessibilityRole="button"
               accessibilityLabel={
                 capture.isCapturing
-                  ? 'Stop'
+                  ? t('voice.stop')
                   : mode === 'quick'
-                    ? 'Start speaking'
-                    : 'Start recording'
+                    ? t('voice.startSpeaking')
+                    : t('voice.startRecording')
               }
               style={[
                 styles.micButton,
@@ -258,10 +261,10 @@ function VoiceInputSheet({ onClose, onDone, languages }: Omit<Props, 'visible'>)
             </Pressable>
             <Text style={[styles.micLabel, { color: text }]}>
               {capture.isCapturing
-                ? 'Stop'
+                ? t('voice.stop')
                 : capture.status === 'done' || capture.status === 'error'
-                  ? 'Speak again'
-                  : 'Tap to speak'}
+                  ? t('voice.speakAgain')
+                  : t('voice.tapToSpeak')}
             </Text>
           </View>
 
@@ -269,29 +272,29 @@ function VoiceInputSheet({ onClose, onDone, languages }: Omit<Props, 'visible'>)
             <Pressable
               onPress={handleCancel}
               accessibilityRole="button"
-              accessibilityLabel="Cancel"
+              accessibilityLabel={t('common.cancel')}
               style={[styles.footerButton, { borderColor: border }]}>
-              <Text style={[styles.footerLabel, { color: text }]}>Cancel</Text>
+              <Text style={[styles.footerLabel, { color: text }]}>{t('common.cancel')}</Text>
             </Pressable>
             <Pressable
               onPress={handleUse}
               disabled={!canUse}
               accessibilityRole="button"
-              accessibilityLabel="Use this text"
+              accessibilityLabel={t('voice.useText')}
               accessibilityState={{ disabled: !canUse }}
               style={[
                 styles.footerButton,
                 { backgroundColor: tint, borderColor: tint },
                 !canUse && styles.disabled,
               ]}>
-              <Text style={[styles.footerLabel, { color: '#fff' }]}>Use this text</Text>
+              <Text style={[styles.footerLabel, { color: '#fff' }]}>{t('voice.useText')}</Text>
             </Pressable>
           </View>
         </View>
       </View>
 
       <LanguagePickerModal
-        title="Language you will speak"
+        title={t('voice.pickerTitle')}
         visible={pickerOpen}
         languages={languages}
         selected={quickLanguage?.name ?? ''}

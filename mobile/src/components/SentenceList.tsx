@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { SentenceResult } from '@/src/api/types';
 import { isRtlLanguage } from '@/src/constants/rtl';
 import type { RomanizedMode } from '@/src/storage/types';
+import { useT } from '@/src/i18n';
 import { speakText, stopSpeaking } from '@/src/utils/speech';
 import { IconButton } from './IconButton';
 import { LanguageChip } from './LanguageChip';
@@ -38,6 +39,7 @@ export function SentenceList({
   onWordByWord,
   onExplain,
 }: Props) {
+  const t = useT();
   const border = useThemeColor({}, 'border');
   const text = useThemeColor({}, 'text');
   const mutedText = useThemeColor({}, 'mutedText');
@@ -82,7 +84,7 @@ export function SentenceList({
             <View style={styles.chipRow}>
               <LanguageChip
                 language={sentence.detected_language}
-                note={sentence.english_letters ? 'English letters' : undefined}
+                note={sentence.english_letters ? t('results.englishLetters') : undefined}
               />
             </View>
             <Text style={[styles.original, { color: mutedText }, originalRtl && styles.rtl]}>
@@ -92,7 +94,7 @@ export function SentenceList({
               onPress={onWordByWord ? () => onWordByWord(index) : undefined}
               disabled={!onWordByWord}
               accessibilityRole={onWordByWord ? 'button' : 'text'}
-              accessibilityHint={onWordByWord ? 'Shows each word with its meaning' : undefined}>
+              accessibilityHint={onWordByWord ? t('results.wordByWordHint') : undefined}>
               {!replaceNative && (
                 <Text style={[styles.translation, { color: text }, translationRtl && styles.rtl]}>
                   {sentence.translation}
@@ -112,14 +114,14 @@ export function SentenceList({
             <View style={styles.actions}>
               <IconButton
                 icon={copiedIndex === index ? 'checkmark' : 'copy-outline'}
-                label={copiedIndex === index ? 'Copied' : 'Copy sentence'}
+                label={copiedIndex === index ? t('results.copied') : t('results.copySentence')}
                 compact
                 onPress={() => handleCopy(index, sentence.translation)}
               />
               {canSpeak && (
                 <IconButton
                   icon={speakingIndex === index ? 'stop-circle-outline' : 'volume-medium-outline'}
-                  label={speakingIndex === index ? 'Stop' : 'Read sentence aloud'}
+                  label={speakingIndex === index ? t('results.stop') : t('results.readSentenceAloud')}
                   compact
                   // Always the native script, so pronunciation stays right.
                   onPress={() => handleSpeak(index, sentence.translation)}
@@ -128,7 +130,7 @@ export function SentenceList({
               {onWordByWord && (
                 <IconButton
                   icon="book-outline"
-                  label="Word by word"
+                  label={t('results.wordByWord')}
                   compact
                   onPress={() => onWordByWord(index)}
                 />
@@ -136,14 +138,14 @@ export function SentenceList({
               {onExplain && (
                 <IconButton
                   icon="bulb-outline"
-                  label="Explain"
+                  label={t('results.explain')}
                   onPress={() => onExplain(index)}
                 />
               )}
               {onMoreOptions && (
                 <IconButton
                   icon="swap-horizontal-outline"
-                  label="More options"
+                  label={t('results.moreOptions')}
                   onPress={() => onMoreOptions(index)}
                 />
               )}

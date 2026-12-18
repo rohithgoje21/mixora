@@ -23,6 +23,7 @@ import { LanguagePickerModal } from '@/src/components/LanguagePickerModal';
 import { ResultCard } from '@/src/components/ResultCard';
 import { useThemeColor } from '@/src/components/Themed';
 import { useCapabilities } from '@/src/hooks/useCapabilities';
+import { useT, type StringKey } from '@/src/i18n';
 import {
   deliverIncomingText,
   subscribeToIncomingText,
@@ -36,14 +37,15 @@ import { VoiceInputModal } from '@/src/voice/VoiceInputModal';
 
 type Status = 'idle' | 'loading' | 'success' | 'error' | 'limit-reached';
 
-const TONES: { value: Tone; label: string; hint: string }[] = [
-  { value: 'natural', label: 'Natural', hint: 'How people normally say it' },
-  { value: 'formal', label: 'Formal', hint: 'Polite, for work or elders' },
-  { value: 'casual', label: 'Casual', hint: 'Relaxed, for friends' },
-  { value: 'simple', label: 'Simple', hint: 'Easy words, short sentences' },
+const TONES: { value: Tone; label: StringKey; hint: StringKey }[] = [
+  { value: 'natural', label: 'translate.tone.natural', hint: 'translate.tone.natural.hint' },
+  { value: 'formal', label: 'translate.tone.formal', hint: 'translate.tone.formal.hint' },
+  { value: 'casual', label: 'translate.tone.casual', hint: 'translate.tone.casual.hint' },
+  { value: 'simple', label: 'translate.tone.simple', hint: 'translate.tone.simple.hint' },
 ];
 
 export default function TranslateScreen() {
+  const t = useT();
   const background = useThemeColor({}, 'background');
   const text = useThemeColor({}, 'text');
   const mutedText = useThemeColor({}, 'mutedText');
@@ -212,7 +214,7 @@ export default function TranslateScreen() {
   }
 
   const targetLabel = targets.join(', ');
-  const toneLabel = TONES.find((t) => t.value === tone)?.label ?? 'Natural';
+  const toneLabel = t(TONES.find((o) => o.value === tone)?.label ?? 'translate.tone.natural');
   const shown = results[activeResult] ?? results[0];
 
   return (
@@ -220,7 +222,7 @@ export default function TranslateScreen() {
       <View style={styles.header}>
         <Text style={[styles.heading, { color: text }]}>Mixora</Text>
         <Text style={[styles.subheading, { color: mutedText }]}>
-          Paste text in any mix of languages and translate it all at once.
+          {t('translate.subheading')}
         </Text>
       </View>
       <UpdateBanner />
@@ -235,12 +237,12 @@ export default function TranslateScreen() {
             <TextInput
               value={inputText}
               onChangeText={(value) => setInputText(value.slice(0, MAX_INPUT_LENGTH))}
-              placeholder="Paste or type mixed-language text here..."
+              placeholder={t('translate.placeholder')}
               placeholderTextColor={mutedText}
               style={[styles.input, { color: text }]}
               multiline
               textAlignVertical="top"
-              accessibilityLabel="Text to translate"
+              accessibilityLabel={t('translate.inputLabel')}
             />
             <View style={styles.inputFooter}>
               <Text style={[styles.counter, { color: mutedText }]}>
@@ -250,20 +252,20 @@ export default function TranslateScreen() {
                 <Pressable
                   onPress={handlePaste}
                   accessibilityRole="button"
-                  accessibilityLabel="Paste from clipboard"
+                  accessibilityLabel={t('translate.pasteLabel')}
                   style={styles.smallButton}
                   hitSlop={8}>
                   <Ionicons name="clipboard-outline" size={18} color={tint} />
-                  <Text style={[styles.smallButtonLabel, { color: tint }]}>Paste</Text>
+                  <Text style={[styles.smallButtonLabel, { color: tint }]}>{t('translate.paste')}</Text>
                 </Pressable>
                 <Pressable
                   onPress={handleClear}
                   accessibilityRole="button"
-                  accessibilityLabel="Clear text"
+                  accessibilityLabel={t('translate.clearLabel')}
                   style={styles.smallButton}
                   hitSlop={8}>
                   <Ionicons name="close-circle-outline" size={18} color={mutedText} />
-                  <Text style={[styles.smallButtonLabel, { color: mutedText }]}>Clear</Text>
+                  <Text style={[styles.smallButtonLabel, { color: mutedText }]}>{t('translate.clear')}</Text>
                 </Pressable>
               </View>
             </View>
@@ -274,11 +276,11 @@ export default function TranslateScreen() {
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={styles.tools}
             keyboardShouldPersistTaps="handled">
-            <ToolButton icon="mic-outline" label="Speak" onPress={() => setVoiceOpen(true)} />
+            <ToolButton icon="mic-outline" label={t('translate.speak')} onPress={() => setVoiceOpen(true)} />
             {capabilities.ocr && (
               <ToolButton
                 icon="camera-outline"
-                label="Photo"
+                label={t('translate.photo')}
                 onPress={() =>
                   router.push({ pathname: '/photo', params: { target: targets[0] } })
                 }
@@ -287,7 +289,7 @@ export default function TranslateScreen() {
             {capabilities.documents && (
               <ToolButton
                 icon="document-text-outline"
-                label="Document"
+                label={t('translate.document')}
                 onPress={() =>
                   router.push({ pathname: '/document', params: { target: targets[0] } })
                 }
@@ -295,7 +297,7 @@ export default function TranslateScreen() {
             )}
             <ToolButton
               icon="people-outline"
-              label="Conversation"
+              label={t('translate.conversation')}
               onPress={() => router.push('/conversation')}
             />
           </ScrollView>
@@ -304,10 +306,10 @@ export default function TranslateScreen() {
             <Pressable
               onPress={() => setPickerOpen(true)}
               accessibilityRole="button"
-              accessibilityLabel={`Target language: ${targetLabel}`}
+              accessibilityLabel={t('translate.targetLabel', { language: targetLabel })}
               style={[styles.languageButton, { borderColor: border, backgroundColor: card }]}>
               <Text style={[styles.languageButtonLabel, { color: text }]} numberOfLines={1}>
-                Translate into: <Text style={{ fontWeight: '700' }}>{targetLabel}</Text>
+                {t('translate.translateInto')}<Text style={{ fontWeight: '700' }}>{targetLabel}</Text>
               </Text>
               <Ionicons name="chevron-down" size={18} color={mutedText} />
             </Pressable>
@@ -315,7 +317,7 @@ export default function TranslateScreen() {
               <Pressable
                 onPress={() => setToneOpen(true)}
                 accessibilityRole="button"
-                accessibilityLabel={`Tone: ${toneLabel}`}
+                accessibilityLabel={t('translate.toneLabel', { tone: toneLabel })}
                 style={[styles.toneButton, { borderColor: border, backgroundColor: card }]}>
                 <Ionicons name="color-wand-outline" size={16} color={tint} />
                 <Text style={[styles.toneLabel, { color: text }]}>{toneLabel}</Text>
@@ -327,7 +329,7 @@ export default function TranslateScreen() {
             onPress={handleTranslate}
             disabled={!inputText.trim() || status === 'loading'}
             accessibilityRole="button"
-            accessibilityLabel="Translate"
+            accessibilityLabel={t('translate.button')}
             style={[
               styles.translateButton,
               { backgroundColor: tint },
@@ -336,15 +338,14 @@ export default function TranslateScreen() {
             {status === 'loading' ? (
               <ActivityIndicator color="#fff" />
             ) : (
-              <Text style={styles.translateButtonLabel}>Translate</Text>
+              <Text style={styles.translateButtonLabel}>{t('translate.button')}</Text>
             )}
           </Pressable>
 
           {status === 'limit-reached' && (
             <View style={[styles.errorBox, { borderColor: border }]}>
               <Text style={{ color: mutedText }}>
-                That would go over today’s limit of {DAILY_LIMIT} translations (each target
-                language counts as one). Please try again tomorrow.
+                {t('translate.limitReached', { limit: DAILY_LIMIT })}
               </Text>
             </View>
           )}
@@ -356,7 +357,7 @@ export default function TranslateScreen() {
                 onPress={handleTranslate}
                 accessibilityRole="button"
                 style={styles.retryButton}>
-                <Text style={{ color: tint, fontWeight: '700' }}>Retry</Text>
+                <Text style={{ color: tint, fontWeight: '700' }}>{t('common.retry')}</Text>
               </Pressable>
             </View>
           )}
@@ -386,10 +387,10 @@ export default function TranslateScreen() {
               <Pressable
                 onPress={shareAll}
                 accessibilityRole="button"
-                accessibilityLabel="Share all translations"
+                accessibilityLabel={t('translate.shareAllLabel')}
                 style={styles.shareAll}>
                 <Ionicons name="share-social-outline" size={18} color={tint} />
-                <Text style={{ color: tint, fontWeight: '700' }}>Share all</Text>
+                <Text style={{ color: tint, fontWeight: '700' }}>{t('translate.shareAll')}</Text>
               </Pressable>
             </View>
           )}
@@ -424,7 +425,7 @@ export default function TranslateScreen() {
         maxSelected={capabilities.max_targets}
       />
 
-      <BottomSheet visible={toneOpen} title="Tone" onClose={() => setToneOpen(false)}>
+      <BottomSheet visible={toneOpen} title={t('translate.toneTitle')} onClose={() => setToneOpen(false)}>
         {TONES.map((option) => (
           <Pressable
             key={option.value}
@@ -433,8 +434,8 @@ export default function TranslateScreen() {
             accessibilityState={{ selected: option.value === tone }}
             style={[styles.toneOption, { borderColor: border }]}>
             <View style={{ flex: 1 }}>
-              <Text style={[styles.toneOptionLabel, { color: text }]}>{option.label}</Text>
-              <Text style={{ color: mutedText, fontSize: 13 }}>{option.hint}</Text>
+              <Text style={[styles.toneOptionLabel, { color: text }]}>{t(option.label)}</Text>
+              <Text style={{ color: mutedText, fontSize: 13 }}>{t(option.hint)}</Text>
             </View>
             {option.value === tone && <Ionicons name="checkmark" size={20} color={tint} />}
           </Pressable>

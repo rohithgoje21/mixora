@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import {
   Modal,
   Pressable,
@@ -12,6 +12,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 
 import type { Language } from '@/src/api/types';
+import { useT, type StringKey } from '@/src/i18n';
 import { useThemeColor } from './Themed';
 
 type Props = {
@@ -40,12 +41,16 @@ function matches(language: Language, query: string): boolean {
   );
 }
 
-function buildSections(languages: Language[], query: string): Section[] {
+function buildSections(
+  languages: Language[],
+  query: string,
+  t: (key: StringKey) => string
+): Section[] {
   const visible = languages.filter((l) => matches(l, query));
-  if (!visible.some((l) => l.group)) return [{ title: 'Languages', data: visible }];
+  if (!visible.some((l) => l.group)) return [{ title: t('translate.languages'), data: visible }];
   return [
-    { title: 'Indian languages', data: visible.filter((l) => l.group === 'indian') },
-    { title: 'Other languages', data: visible.filter((l) => l.group !== 'indian') },
+    { title: t('translate.indianLanguages'), data: visible.filter((l) => l.group === 'indian') },
+    { title: t('translate.otherLanguages'), data: visible.filter((l) => l.group !== 'indian') },
   ].filter((section) => section.data.length > 0);
 }
 
@@ -55,13 +60,14 @@ export function LanguagePickerModal({
   selected,
   onSelect,
   onClose,
-  title = 'Translate into',
+  title,
   multiMode = false,
   onMultiModeChange,
   selectedMany = [],
   onSelectMany,
   maxSelected = 3,
 }: Props) {
+  const t = useT();
   const background = useThemeColor({}, 'background');
   const card = useThemeColor({}, 'card');
   const border = useThemeColor({}, 'border');
@@ -74,7 +80,7 @@ export function LanguagePickerModal({
   const [draft, setDraft] = useState<string[] | null>(null);
   const many = draft ?? selectedMany;
 
-  const sections = useMemo(() => buildSections(languages, query.trim()), [languages, query]);
+  const sections = buildSections(languages, query.trim(), t);
   const showMulti = !!onSelectMany && multiMode;
 
   function close() {
@@ -95,29 +101,29 @@ export function LanguagePickerModal({
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={close}>
-      <Pressable style={styles.backdrop} onPress={close} accessibilityLabel="Close">
+      <Pressable style={styles.backdrop} onPress={close} accessibilityLabel={t('common.close')}>
         <View />
       </Pressable>
       <View style={[styles.sheet, { backgroundColor: background }]}>
         <View style={[styles.header, { borderColor: border }]}>
-          <Text style={[styles.title, { color: text }]}>{title}</Text>
+          <Text style={[styles.title, { color: text }]}>{title ?? t('translate.translateIntoTitle')}</Text>
           {showMulti ? (
             <Pressable
               onPress={finishMany}
               disabled={many.length === 0}
               accessibilityRole="button"
-              accessibilityLabel="Done"
+              accessibilityLabel={t('common.done')}
               style={styles.headerButton}
               hitSlop={8}>
               <Text style={{ color: tint, fontWeight: '700', opacity: many.length ? 1 : 0.4 }}>
-                Done
+                {t('common.done')}
               </Text>
             </Pressable>
           ) : (
             <Pressable
               onPress={close}
               accessibilityRole="button"
-              accessibilityLabel="Close"
+              accessibilityLabel={t('common.close')}
               style={styles.headerButton}
               hitSlop={8}>
               <Ionicons name="close" size={24} color={mutedText} />
@@ -128,11 +134,11 @@ export function LanguagePickerModal({
         {onSelectMany && (
           <View style={[styles.multiRow, { borderColor: border }]}>
             <View style={{ flex: 1 }}>
-              <Text style={[styles.rowLabel, { color: text }]}>Multiple languages</Text>
+              <Text style={[styles.rowLabel, { color: text }]}>{t('translate.multiple')}</Text>
               <Text style={[styles.hint, { color: mutedText }]}>
                 {multiMode
-                  ? `${many.length} of ${maxSelected} picked`
-                  : `Translate into up to ${maxSelected} at once`}
+                  ? t('translate.multiPicked', { count: many.length, max: maxSelected })
+                  : t('translate.multiHint', { max: maxSelected })}
               </Text>
             </View>
             <Switch
@@ -141,7 +147,7 @@ export function LanguagePickerModal({
                 setDraft(null);
                 onMultiModeChange?.(value);
               }}
-              accessibilityLabel="Multiple languages"
+              accessibilityLabel={t('translate.multiple')}
             />
           </View>
         )}
@@ -151,11 +157,11 @@ export function LanguagePickerModal({
           <TextInput
             value={query}
             onChangeText={setQuery}
-            placeholder="Search in English or the language itself"
+            placeholder={t('translate.searchPlaceholder')}
             placeholderTextColor={mutedText}
             style={[styles.searchInput, { color: text }]}
             autoCorrect={false}
-            accessibilityLabel="Search languages"
+            accessibilityLabel={t('translate.searchLabel')}
           />
         </View>
 
@@ -165,7 +171,7 @@ export function LanguagePickerModal({
           keyboardShouldPersistTaps="handled"
           stickySectionHeadersEnabled={false}
           ListEmptyComponent={
-            <Text style={[styles.empty, { color: mutedText }]}>No language matches “{query}”.</Text>
+            <Text style={[styles.empty, { color: mutedText }]}>{t('translate.noMatch', { query })}</Text>
           }
           renderSectionHeader={({ section }) => (
             <Text style={[styles.sectionTitle, { color: mutedText }]}>{section.title}</Text>
@@ -186,7 +192,7 @@ export function LanguagePickerModal({
                 disabled={blocked}
                 accessibilityRole={showMulti ? 'checkbox' : 'button'}
                 accessibilityState={{ selected: isSelected, checked: isSelected, disabled: blocked }}
-                accessibilityLabel={`${item.name}${item.beta ? ', beta' : ''}`}
+                accessibilityLabel={item.beta ? t('translate.betaLabel', { name: item.name }) : item.name}
                 style={[styles.row, { borderColor: border, opacity: blocked ? 0.4 : 1 }]}>
                 <View style={styles.rowText}>
                   <Text style={[styles.rowLabel, { color: text }]} numberOfLines={1}>
@@ -194,7 +200,7 @@ export function LanguagePickerModal({
                   </Text>
                   {item.beta && (
                     <View style={[styles.beta, { borderColor: mutedText }]}>
-                      <Text style={[styles.betaLabel, { color: mutedText }]}>Beta</Text>
+                      <Text style={[styles.betaLabel, { color: mutedText }]}>{t('translate.beta')}</Text>
                     </View>
                   )}
                 </View>

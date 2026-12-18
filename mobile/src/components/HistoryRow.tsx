@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { HistoryEntry } from '@/src/storage/types';
+import { useT } from '@/src/i18n';
 import { useThemeColor } from './Themed';
 
 type Props = {
@@ -22,6 +23,7 @@ function formatDate(iso: string): string {
 }
 
 export function HistoryRow({ entry, onPress, onLongPress, onToggleFavourite }: Props) {
+  const t = useT();
   const border = useThemeColor({}, 'border');
   const text = useThemeColor({}, 'text');
   const mutedText = useThemeColor({}, 'mutedText');
@@ -32,21 +34,24 @@ export function HistoryRow({ entry, onPress, onLongPress, onToggleFavourite }: P
       onPress={onPress}
       onLongPress={onLongPress}
       accessibilityRole="button"
-      accessibilityLabel={`Translation to ${entry.targetLanguage} from ${formatDate(entry.createdAt)}`}
+      accessibilityLabel={t('history.rowLabel', {
+        language: entry.targetLanguage,
+        date: formatDate(entry.createdAt),
+      })}
       style={[styles.row, { borderColor: border }]}>
       <View style={styles.main}>
         <Text style={[styles.inputLine, { color: text }]} numberOfLines={1}>
           {firstLine(entry.inputText)}
         </Text>
         <Text style={[styles.meta, { color: mutedText }]}>
-          {entry.kind === 'conversation' ? 'Conversation · ' : ''}
+          {entry.kind === 'conversation' ? `${t('history.conversation')} · ` : ''}
           {entry.targetLanguage} · {formatDate(entry.createdAt)}
         </Text>
       </View>
       <Pressable
         onPress={onToggleFavourite}
         accessibilityRole="button"
-        accessibilityLabel={entry.favourite ? 'Remove from saved' : 'Save this translation'}
+        accessibilityLabel={entry.favourite ? t('results.removeSaved') : t('results.save')}
         hitSlop={8}
         style={styles.star}>
         <Ionicons

@@ -1,5 +1,7 @@
 import type { ExpoSpeechRecognitionErrorCode } from 'expo-speech-recognition';
 
+import { t } from '@/src/i18n';
+
 export type VoiceErrorKind =
   | 'permission'
   | 'language'
@@ -11,12 +13,11 @@ export type VoiceErrorKind =
 
 export type VoiceError = { kind: VoiceErrorKind; message: string };
 
-export const MIC_REASON = 'Mixora needs the microphone to turn your speech into text.';
+export const micReason = () => t('voice.micReason');
 
-export const MIC_DENIED_HELP =
-  'Microphone access is turned off. To turn it on, open Settings → Apps → Mixora → Permissions → Microphone → Allow.';
+export const micDeniedHelp = () => t('voice.micDenied');
 
-export const NO_SPEECH_MESSAGE = "I didn't catch anything. Tap the mic and try again.";
+export const noSpeechMessage = () => t('voice.noSpeech');
 
 /** Turns an Android speech recognizer error into something an ordinary user can act on. */
 export function recognizerError(
@@ -27,32 +28,31 @@ export function recognizerError(
     case 'language-not-supported':
       return {
         kind: 'language',
-        message: `Voice typing in ${languageLabel} isn't available on this phone. Pick another language, or add it in your phone's voice typing settings (Google → Speech → Languages).`,
+        message: t('voice.errLanguage', { language: languageLabel }),
       };
     case 'no-speech':
     case 'speech-timeout':
-      return { kind: 'no-speech', message: NO_SPEECH_MESSAGE };
+      return { kind: 'no-speech', message: noSpeechMessage() };
     case 'not-allowed':
-      return { kind: 'permission', message: MIC_DENIED_HELP };
+      return { kind: 'permission', message: micDeniedHelp() };
     case 'network':
       return {
         kind: 'network',
-        message: 'Voice typing needs an internet connection for this language. Check your connection and try again.',
+        message: t('voice.errNetwork'),
       };
     case 'service-not-allowed':
       return {
         kind: 'unavailable',
-        message:
-          "This phone has no speech recognizer turned on. Install or enable the Google app (or 'Speech Recognition & Synthesis') and try again.",
+        message: t('voice.errNoRecognizer'),
       };
     case 'busy':
-      return { kind: 'other', message: 'The speech recognizer is busy. Wait a moment and try again.' };
+      return { kind: 'other', message: t('voice.errBusy') };
     case 'audio-capture':
       return {
         kind: 'other',
-        message: 'Could not use the microphone. Close other apps that may be using it and try again.',
+        message: t('voice.errAudio'),
       };
     default:
-      return { kind: 'other', message: 'Voice typing stopped unexpectedly. Please try again.' };
+      return { kind: 'other', message: t('voice.errUnknown') };
   }
 }

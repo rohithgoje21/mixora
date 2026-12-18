@@ -3,6 +3,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-nati
 
 import { ApiError, explainSentence } from '@/src/api/client';
 import type { ExplainResult } from '@/src/api/types';
+import { t as translateKey, useT } from '@/src/i18n';
 import { cachedOnPhone } from '@/src/utils/requestCache';
 import { BottomSheet } from './BottomSheet';
 import { useThemeColor } from './Themed';
@@ -29,6 +30,7 @@ export function ExplainSheet({
   backendUrlOverride,
   onClose,
 }: Props) {
+  const t = useT();
   const border = useThemeColor({}, 'border');
   const text = useThemeColor({}, 'text');
   const mutedText = useThemeColor({}, 'mutedText');
@@ -54,7 +56,7 @@ export function ExplainSheet({
           active &&
           setState({
             status: 'error',
-            message: err instanceof ApiError ? err.message : 'Something went wrong.',
+            message: err instanceof ApiError ? err.message : translateKey('common.somethingWrong'),
           })
       );
     return () => {
@@ -66,7 +68,7 @@ export function ExplainSheet({
   return (
     <BottomSheet
       visible={!!sentence}
-      title="Explain"
+      title={t('results.explain')}
       subtitle={sentence ?? undefined}
       onClose={onClose}>
       {state.status === 'loading' && <ActivityIndicator color={tint} style={styles.spinner} />}
@@ -78,19 +80,19 @@ export function ExplainSheet({
             onPress={() => setAttempt((n) => n + 1)}
             accessibilityRole="button"
             style={styles.retry}>
-            <Text style={{ color: tint, fontWeight: '700' }}>Retry</Text>
+            <Text style={{ color: tint, fontWeight: '700' }}>{t('common.retry')}</Text>
           </Pressable>
         </View>
       )}
 
       {state.status === 'ready' && (
         <View>
-          <Text style={[styles.heading, { color: mutedText }]}>What it means</Text>
+          <Text style={[styles.heading, { color: mutedText }]}>{t('results.whatItMeans')}</Text>
           <Text style={[styles.meaning, { color: text }]}>{state.result.meaning}</Text>
 
           {state.result.notes.length > 0 && (
             <Text style={[styles.heading, styles.notesHeading, { color: mutedText }]}>
-              Words and phrases to know
+              {t('results.wordsToKnow')}
             </Text>
           )}
           {state.result.notes.map((note, index) => (

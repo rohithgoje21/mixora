@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import { useThemeColor } from '@/src/components/Themed';
+import { useT } from '@/src/i18n';
 import type { ConversationTurn } from '@/src/storage/types';
 import type { Side } from './sides';
 
@@ -8,6 +9,7 @@ type Props = { turn: ConversationTurn; reader: Side };
 
 /** One turn: the translation large, what was actually said small underneath. */
 export function ChatBubble({ turn, reader }: Props) {
+  const t = useT();
   const text = useThemeColor({}, 'text');
   const mutedText = useThemeColor({}, 'mutedText');
   const card = useThemeColor({}, 'card');
@@ -24,12 +26,16 @@ export function ChatBubble({ turn, reader }: Props) {
           : [styles.theirs, { backgroundColor: card, borderColor: border }],
       ]}
       accessible
-      accessibilityLabel={`${mine ? 'You said' : 'They said'}: ${turn.original}. Translation: ${turn.translation}`}>
+      accessibilityLabel={t('conversation.bubbleA11y', {
+        speaker: mine ? t('conversation.youSaid') : t('conversation.theySaid'),
+        original: turn.original,
+        translation: turn.translation,
+      })}>
       <Text style={[styles.translation, { color: text }]} selectable>
         {turn.translation}
       </Text>
       <Text style={[styles.original, { color: mutedText }]} selectable>
-        {mine ? 'You said: ' : ''}
+        {mine ? `${t('conversation.youSaid')} ` : ''}
         {turn.original}
       </Text>
     </View>

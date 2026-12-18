@@ -16,7 +16,7 @@ const en = {
 
 type Keys = keyof typeof en;
 
-const hi: Partial<Record<Keys, string>> = {
+const hi: Record<Keys, string> = {
   'common.cancel': 'रद्द करें',
   'common.close': 'बंद करें',
   'common.retry': 'फिर से कोशिश करें',
@@ -31,7 +31,7 @@ const hi: Partial<Record<Keys, string>> = {
   'settings.appLanguageHelp': 'Mixora के बटन और मेन्यू की भाषा।',
 };
 
-const te: Partial<Record<Keys, string>> = {
+const te: Record<Keys, string> = {
   'common.cancel': 'రద్దు చేయి',
   'common.close': 'మూసివేయి',
   'common.retry': 'మళ్ళీ ప్రయత్నించు',
