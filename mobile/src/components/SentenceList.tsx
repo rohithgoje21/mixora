@@ -10,6 +10,7 @@ import { speakText, stopSpeaking } from '@/src/utils/speech';
 import { IconButton } from './IconButton';
 import { LanguageChip } from './LanguageChip';
 import { useThemeColor } from './Themed';
+import { showToast } from './Toast';
 
 type Props = {
   sentences: SentenceResult[];
@@ -43,13 +44,11 @@ export function SentenceList({
   const border = useThemeColor({}, 'border');
   const text = useThemeColor({}, 'text');
   const mutedText = useThemeColor({}, 'mutedText');
-  const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const [speakingIndex, setSpeakingIndex] = useState<number | null>(null);
 
   async function handleCopy(index: number, value: string) {
     await Clipboard.setStringAsync(value);
-    setCopiedIndex(index);
-    setTimeout(() => setCopiedIndex((cur) => (cur === index ? null : cur)), 1500);
+    showToast(t('results.copied'));
   }
 
   async function handleSpeak(index: number, value: string) {
@@ -113,16 +112,18 @@ export function SentenceList({
             </Pressable>
             <View style={styles.actions}>
               <IconButton
-                icon={copiedIndex === index ? 'checkmark' : 'copy-outline'}
-                label={copiedIndex === index ? t('results.copied') : t('results.copySentence')}
-                compact
+                icon="copy-outline"
+                label={t('results.copySentence')}
+                shortLabel={t('results.copy')}
+                stacked
                 onPress={() => handleCopy(index, sentence.translation)}
               />
               {canSpeak && (
                 <IconButton
                   icon={speakingIndex === index ? 'stop-circle-outline' : 'volume-medium-outline'}
                   label={speakingIndex === index ? t('results.stop') : t('results.readSentenceAloud')}
-                  compact
+                  shortLabel={speakingIndex === index ? t('results.stop') : t('results.readAloud')}
+                  stacked
                   // Always the native script, so pronunciation stays right.
                   onPress={() => handleSpeak(index, sentence.translation)}
                 />
@@ -131,7 +132,7 @@ export function SentenceList({
                 <IconButton
                   icon="book-outline"
                   label={t('results.wordByWord')}
-                  compact
+                  stacked
                   onPress={() => onWordByWord(index)}
                 />
               )}
@@ -139,6 +140,7 @@ export function SentenceList({
                 <IconButton
                   icon="bulb-outline"
                   label={t('results.explain')}
+                  stacked
                   onPress={() => onExplain(index)}
                 />
               )}
@@ -146,6 +148,7 @@ export function SentenceList({
                 <IconButton
                   icon="swap-horizontal-outline"
                   label={t('results.moreOptions')}
+                  stacked
                   onPress={() => onMoreOptions(index)}
                 />
               )}
@@ -189,9 +192,8 @@ const styles = StyleSheet.create({
   },
   actions: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    marginTop: 6,
-    marginLeft: -8,
+    alignItems: 'flex-start',
+    marginTop: 10,
+    marginHorizontal: -4,
   },
 });

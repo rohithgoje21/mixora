@@ -34,6 +34,7 @@ export default function ConversationScreen() {
   const border = useThemeColor({}, 'border');
   const card = useThemeColor({}, 'card');
   const tint = useThemeColor({}, 'tint');
+  const primaryFill = useThemeColor({}, 'primary');
   const danger = useThemeColor({}, 'danger');
 
   const caps = useCapabilities();
@@ -302,7 +303,7 @@ export default function ConversationScreen() {
                 }}
                 accessibilityRole="button"
                 accessibilityLabel={t('conversation.retryA11y')}
-                style={[styles.retryButton, { backgroundColor: tint }]}>
+                style={[styles.retryButton, { backgroundColor: primaryFill }]}>
                 <Text style={styles.retryLabel}>{t('common.retry')}</Text>
               </Pressable>
               <Pressable

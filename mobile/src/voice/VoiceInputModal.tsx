@@ -29,7 +29,12 @@ type Props = {
  */
 export function VoiceInputModal({ visible, onClose, onDone, languages }: Props) {
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+    <Modal
+      visible={visible}
+      transparent
+      statusBarTranslucent navigationBarTranslucent 
+      animationType="slide"
+      onRequestClose={onClose}>
       {/* Mounted only while open, so closing always stops the microphone. */}
       {visible && <VoiceInputSheet onClose={onClose} onDone={onDone} languages={languages} />}
     </Modal>
@@ -44,6 +49,7 @@ function VoiceInputSheet({ onClose, onDone, languages }: Omit<Props, 'visible'>)
   const border = useThemeColor({}, 'border');
   const card = useThemeColor({}, 'card');
   const tint = useThemeColor({}, 'tint');
+  const primaryFill = useThemeColor({}, 'primary');
   const danger = useThemeColor({}, 'danger');
   const insets = useSafeAreaInsets();
 
@@ -153,7 +159,7 @@ function VoiceInputSheet({ onClose, onDone, languages }: Omit<Props, 'visible'>)
                     accessibilityLabel={
                       option === 'quick' ? t('voice.quickLabel') : t('voice.mixedLabel')
                     }
-                    style={[styles.segmentButton, selected && { backgroundColor: tint }]}>
+                    style={[styles.segmentButton, selected && { backgroundColor: primaryFill }]}>
                     <Text style={[styles.segmentLabel, { color: selected ? '#fff' : text }]}>
                       {option === 'quick' ? t('voice.quick') : t('voice.mixed')}
                     </Text>
@@ -254,7 +260,7 @@ function VoiceInputSheet({ onClose, onDone, languages }: Omit<Props, 'visible'>)
               }
               style={[
                 styles.micButton,
-                { backgroundColor: capture.isCapturing ? danger : tint },
+                { backgroundColor: capture.isCapturing ? danger : primaryFill },
                 busy && !capture.isCapturing && styles.disabled,
               ]}>
               <Ionicons name={capture.isCapturing ? 'stop' : 'mic'} size={38} color="#fff" />
@@ -284,7 +290,7 @@ function VoiceInputSheet({ onClose, onDone, languages }: Omit<Props, 'visible'>)
               accessibilityState={{ disabled: !canUse }}
               style={[
                 styles.footerButton,
-                { backgroundColor: tint, borderColor: tint },
+                { backgroundColor: primaryFill, borderColor: primaryFill },
                 !canUse && styles.disabled,
               ]}>
               <Text style={[styles.footerLabel, { color: '#fff' }]}>{t('voice.useText')}</Text>

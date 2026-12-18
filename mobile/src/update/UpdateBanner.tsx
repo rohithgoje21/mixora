@@ -13,6 +13,7 @@ export function UpdateBanner() {
   const mutedText = useThemeColor({}, 'mutedText');
   const card = useThemeColor({}, 'card');
   const tint = useThemeColor({}, 'tint');
+  const primaryFill = useThemeColor({}, 'primary');
   const [update, setUpdate] = useState<AvailableUpdate | null>(null);
 
   useEffect(() => {
@@ -49,7 +50,7 @@ export function UpdateBanner() {
           <Pressable
             onPress={() => Linking.openURL(update.pageUrl)}
             accessibilityRole="link"
-            style={[styles.download, { backgroundColor: tint }]}>
+            style={[styles.download, { backgroundColor: primaryFill }]}>
             <Text style={styles.downloadText}>{t('translate.download')}</Text>
           </Pressable>
           <Pressable onPress={handleDismiss} accessibilityRole="button" style={styles.notNow}>
@@ -62,11 +63,17 @@ export function UpdateBanner() {
 }
 
 const styles = StyleSheet.create({
+  // Floats over the bottom of the screen (above the tab bar), so the
+  // screen's content doesn't jump down when the check finishes.
   banner: {
+    position: 'absolute',
+    left: 16,
+    right: 16,
+    bottom: 12,
+    zIndex: 10,
+    elevation: 8,
     flexDirection: 'row',
     gap: 10,
-    marginHorizontal: 20,
-    marginTop: 10,
     padding: 12,
     borderRadius: 12,
     borderWidth: 1,

@@ -17,6 +17,7 @@ import { getLanguages } from '@/src/api/client';
 import type { Language, TranslateResult } from '@/src/api/types';
 import { LanguagePickerModal } from '@/src/components/LanguagePickerModal';
 import { ResultCard } from '@/src/components/ResultCard';
+import { ToastHost } from '@/src/components/Toast';
 import { useThemeColor } from '@/src/components/Themed';
 import { ThemePreferenceProvider } from '@/src/hooks/ThemePreferenceContext';
 import { loadAppLanguage, useT } from '@/src/i18n';
@@ -58,6 +59,7 @@ function Sheet({ text: initialText, readOnly, fromClipboard }: ProcessTextProps)
   const border = useThemeColor({}, 'border');
   const card = useThemeColor({}, 'card');
   const tint = useThemeColor({}, 'tint');
+  const primaryFill = useThemeColor({}, 'primary');
   const danger = useThemeColor({}, 'danger');
 
   // From the Quick Settings tile the text is whatever was copied. Android
@@ -273,7 +275,7 @@ function Sheet({ text: initialText, readOnly, fromClipboard }: ProcessTextProps)
             <Pressable
               onPress={() => result && replaceText(result.translation)}
               accessibilityRole="button"
-              style={[styles.primaryButton, { backgroundColor: tint }]}>
+              style={[styles.primaryButton, { backgroundColor: primaryFill }]}>
               <Ionicons name="swap-horizontal" size={18} color="#fff" />
               <Text style={styles.primaryLabel}>{t('sheet.replace')}</Text>
             </Pressable>
@@ -297,6 +299,7 @@ function Sheet({ text: initialText, readOnly, fromClipboard }: ProcessTextProps)
         onSelect={setTargetLanguage}
         onClose={() => setPickerOpen(false)}
       />
+      <ToastHost bottomOffset={96} />
     </View>
   );
 }

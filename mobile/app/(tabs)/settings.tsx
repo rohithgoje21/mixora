@@ -170,8 +170,10 @@ export default function SettingsScreen() {
   }
 
   return (
-    <SafeAreaView style={[styles.screen, { backgroundColor: background }]} edges={['top', 'bottom']}>
-      <Text style={[styles.heading, { color: text }]}>{t('tabs.settings')}</Text>
+    <SafeAreaView style={[styles.screen, { backgroundColor: background }]} edges={['top']}>
+      <View style={[styles.header, { borderBottomColor: border }]}>
+        <Text style={[styles.heading, { color: text }]}>{t('tabs.settings')}</Text>
+      </View>
 
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <Section title={t('settings.appLanguage')} mutedColor={mutedText}>
@@ -440,16 +442,20 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
   },
+  header: {
+    paddingHorizontal: 20,
+    paddingTop: 12,
+    paddingBottom: 12,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
   content: {
     padding: 20,
-    paddingTop: 8,
+    paddingTop: 16,
     paddingBottom: 48,
   },
   heading: {
     fontSize: 26,
     fontWeight: '800',
-    paddingHorizontal: 20,
-    paddingTop: 12,
   },
   section: {
     marginBottom: 28,

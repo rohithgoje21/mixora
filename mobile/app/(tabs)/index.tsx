@@ -1,7 +1,8 @@
 import * as Clipboard from 'expo-clipboard';
-import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
+import { type ComponentRef, useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  Keyboard,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -52,6 +53,7 @@ export default function TranslateScreen() {
   const border = useThemeColor({}, 'border');
   const card = useThemeColor({}, 'card');
   const tint = useThemeColor({}, 'tint');
+  const primaryFill = useThemeColor({}, 'primary');
   const danger = useThemeColor({}, 'danger');
 
   // Set by "Open in Mixora" from the text-selection sheet.
@@ -70,6 +72,15 @@ export default function TranslateScreen() {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [toneOpen, setToneOpen] = useState(false);
   const [voiceOpen, setVoiceOpen] = useState(false);
+  const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
+  // A closing sheet hands focus back to the text box, which pops the
+  // keyboard up; drop focus whenever a sheet opens.
+  const sheetOpen = pickerOpen || toneOpen || voiceOpen;
+  useEffect(() => {
+    if (!sheetOpen) return;
+    inputRef.current?.blur();
+    Keyboard.dismiss();
+  }, [sheetOpen]);
   const [status, setStatus] = useState<Status>('idle');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [results, setResults] = useState<TranslateResult[]>([]);
@@ -178,6 +189,8 @@ export default function TranslateScreen() {
   }
 
   function handleTranslate() {
+    inputRef.current?.blur();
+    Keyboard.dismiss();
     if (inputText.trim()) runTranslation(inputText, targets);
   }
 
@@ -218,14 +231,13 @@ export default function TranslateScreen() {
   const shown = results[activeResult] ?? results[0];
 
   return (
-    <SafeAreaView style={[styles.screen, { backgroundColor: background }]} edges={['top', 'bottom']}>
-      <View style={styles.header}>
+    <SafeAreaView style={[styles.screen, { backgroundColor: background }]} edges={['top']}>
+      <View style={[styles.header, { borderBottomColor: border }]}>
         <Text style={[styles.heading, { color: text }]}>Mixora</Text>
         <Text style={[styles.subheading, { color: mutedText }]}>
           {t('translate.subheading')}
         </Text>
       </View>
-      <UpdateBanner />
 
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -235,6 +247,7 @@ export default function TranslateScreen() {
           keyboardShouldPersistTaps="handled">
           <View style={[styles.inputCard, { backgroundColor: card, borderColor: border }]}>
             <TextInput
+              ref={inputRef}
               value={inputText}
               onChangeText={(value) => setInputText(value.slice(0, MAX_INPUT_LENGTH))}
               placeholder={t('translate.placeholder')}
@@ -271,11 +284,7 @@ export default function TranslateScreen() {
             </View>
           </View>
 
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.tools}
-            keyboardShouldPersistTaps="handled">
+          <View style={styles.tools}>
             <ToolButton icon="mic-outline" label={t('translate.speak')} onPress={() => setVoiceOpen(true)} />
             {capabilities.ocr && (
               <ToolButton
@@ -300,7 +309,7 @@ export default function TranslateScreen() {
               label={t('translate.conversation')}
               onPress={() => router.push('/conversation')}
             />
-          </ScrollView>
+          </View>
 
           <View style={styles.languageRow}>
             <Pressable
@@ -308,9 +317,14 @@ export default function TranslateScreen() {
               accessibilityRole="button"
               accessibilityLabel={t('translate.targetLabel', { language: targetLabel })}
               style={[styles.languageButton, { borderColor: border, backgroundColor: card }]}>
-              <Text style={[styles.languageButtonLabel, { color: text }]} numberOfLines={1}>
-                {t('translate.translateInto')}<Text style={{ fontWeight: '700' }}>{targetLabel}</Text>
-              </Text>
+              <View style={styles.buttonTextColumn}>
+                <Text style={[styles.buttonCaption, { color: mutedText }]} numberOfLines={1}>
+                  {t('translate.translateInto')}
+                </Text>
+                <Text style={[styles.buttonValue, { color: text }]} numberOfLines={1}>
+                  {targetLabel}
+                </Text>
+              </View>
               <Ionicons name="chevron-down" size={18} color={mutedText} />
             </Pressable>
             {capabilities.tone && (
@@ -319,8 +333,15 @@ export default function TranslateScreen() {
                 accessibilityRole="button"
                 accessibilityLabel={t('translate.toneLabel', { tone: toneLabel })}
                 style={[styles.toneButton, { borderColor: border, backgroundColor: card }]}>
-                <Ionicons name="color-wand-outline" size={16} color={tint} />
-                <Text style={[styles.toneLabel, { color: text }]}>{toneLabel}</Text>
+                <Ionicons name="color-wand-outline" size={18} color={tint} />
+                <View style={styles.buttonTextColumn}>
+                  <Text style={[styles.buttonCaption, { color: mutedText }]} numberOfLines={1}>
+                    {t('translate.toneTitle')}
+                  </Text>
+                  <Text style={[styles.buttonValue, { color: text }]} numberOfLines={1}>
+                    {toneLabel}
+                  </Text>
+                </View>
               </Pressable>
             )}
           </View>
@@ -332,7 +353,7 @@ export default function TranslateScreen() {
             accessibilityLabel={t('translate.button')}
             style={[
               styles.translateButton,
-              { backgroundColor: tint },
+              { backgroundColor: primaryFill },
               (!inputText.trim() || status === 'loading') && styles.disabledButton,
             ]}>
             {status === 'loading' ? (
@@ -448,6 +469,7 @@ export default function TranslateScreen() {
         onDone={handleVoiceText}
         languages={languages}
       />
+      <UpdateBanner />
     </SafeAreaView>
   );
 }
@@ -470,9 +492,19 @@ function ToolButton({
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
-      style={[styles.tool, { backgroundColor: card, borderColor: border }]}>
-      <Ionicons name={icon} size={18} color={tint} />
-      <Text style={[styles.toolLabel, { color: text }]}>{label}</Text>
+      style={({ pressed }) => [
+        styles.tool,
+        { backgroundColor: card, borderColor: border },
+        pressed && styles.pressed,
+      ]}>
+      <Ionicons name={icon} size={22} color={tint} />
+      <Text
+        style={[styles.toolLabel, { color: text }]}
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.8}>
+        {label}
+      </Text>
     </Pressable>
   );
 }
@@ -484,10 +516,12 @@ const styles = StyleSheet.create({
   header: {
     paddingHorizontal: 20,
     paddingTop: 12,
+    paddingBottom: 12,
+    borderBottomWidth: StyleSheet.hairlineWidth,
   },
   content: {
     padding: 20,
-    paddingTop: 8,
+    paddingTop: 16,
     paddingBottom: 48,
   },
   heading: {
@@ -495,8 +529,9 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   subheading: {
-    fontSize: 15,
-    marginTop: 4,
+    fontSize: 13,
+    lineHeight: 18,
+    marginTop: 2,
   },
   inputCard: {
     borderWidth: StyleSheet.hairlineWidth,
@@ -532,21 +567,28 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   tools: {
+    flexDirection: 'row',
     gap: 8,
     paddingTop: 12,
   },
   tool: {
-    flexDirection: 'row',
+    flex: 1,
     alignItems: 'center',
-    gap: 6,
+    justifyContent: 'center',
+    gap: 4,
     borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: 22,
-    paddingHorizontal: 14,
-    minHeight: 44,
+    borderRadius: 14,
+    paddingHorizontal: 4,
+    paddingVertical: 10,
+    minHeight: 64,
   },
   toolLabel: {
-    fontSize: 14,
+    fontSize: 12,
     fontWeight: '600',
+    textAlign: 'center',
+  },
+  pressed: {
+    opacity: 0.6,
   },
   languageRow: {
     flexDirection: 'row',
@@ -561,25 +603,31 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     borderRadius: 12,
     paddingHorizontal: 16,
-    minHeight: 48,
+    paddingVertical: 8,
+    minHeight: 56,
   },
-  languageButtonLabel: {
-    fontSize: 15,
+  buttonTextColumn: {
     flexShrink: 1,
     marginRight: 8,
+  },
+  buttonCaption: {
+    fontSize: 12,
+  },
+  buttonValue: {
+    fontSize: 16,
+    fontWeight: '700',
+    marginTop: 1,
   },
   toneButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: 8,
     borderWidth: StyleSheet.hairlineWidth,
     borderRadius: 12,
     paddingHorizontal: 12,
-    minHeight: 48,
-  },
-  toneLabel: {
-    fontSize: 14,
-    fontWeight: '600',
+    paddingVertical: 8,
+    minHeight: 56,
+    maxWidth: '45%',
   },
   toneOption: {
     flexDirection: 'row',

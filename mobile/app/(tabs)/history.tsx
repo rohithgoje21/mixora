@@ -1,50 +1,39 @@
-import { Ionicons } from "@expo/vector-icons";
-import { useFocusEffect } from "expo-router";
-import { useCallback, useMemo, useState } from "react";
-import {
-  Alert,
-  FlatList,
-  Modal,
-  Pressable,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { Ionicons } from '@expo/vector-icons';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useMemo, useState } from 'react';
+import { Alert, FlatList, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { getLanguages } from "@/src/api/client";
-import type { Language } from "@/src/api/types";
-import { HistoryDetail } from "@/src/components/HistoryDetail";
-import { HistoryRow } from "@/src/components/HistoryRow";
-import { useThemeColor } from "@/src/components/Themed";
-import { useT } from "@/src/i18n";
+import { getLanguages } from '@/src/api/client';
+import type { Language } from '@/src/api/types';
+import { HistoryDetail } from '@/src/components/HistoryDetail';
+import { HistoryRow } from '@/src/components/HistoryRow';
+import { useThemeColor } from '@/src/components/Themed';
+import { useT } from '@/src/i18n';
 import {
   clearHistory,
   deleteHistoryEntry,
   getHistory,
   toggleFavourite,
-} from "@/src/storage/history";
-import { getSettings } from "@/src/storage/settings";
-import type { HistoryEntry } from "@/src/storage/types";
+} from '@/src/storage/history';
+import { getSettings } from '@/src/storage/settings';
+import type { HistoryEntry } from '@/src/storage/types';
 
 export default function HistoryScreen() {
   const t = useT();
-  const background = useThemeColor({}, "background");
-  const text = useThemeColor({}, "text");
-  const mutedText = useThemeColor({}, "mutedText");
-  const border = useThemeColor({}, "border");
-  const card = useThemeColor({}, "card");
-  const tint = useThemeColor({}, "tint");
-  const danger = useThemeColor({}, "danger");
+  const background = useThemeColor({}, 'background');
+  const text = useThemeColor({}, 'text');
+  const mutedText = useThemeColor({}, 'mutedText');
+  const border = useThemeColor({}, 'border');
+  const card = useThemeColor({}, 'card');
+  const tint = useThemeColor({}, 'tint');
+  const danger = useThemeColor({}, 'danger');
 
   const [entries, setEntries] = useState<HistoryEntry[]>([]);
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState('');
   const [favouritesOnly, setFavouritesOnly] = useState(false);
   const [selected, setSelected] = useState<HistoryEntry | null>(null);
-  const [backendUrlOverride, setBackendUrlOverride] = useState<string | null>(
-    null,
-  );
+  const [backendUrlOverride, setBackendUrlOverride] = useState<string | null>(null);
   const [languages, setLanguages] = useState<Language[]>([]);
 
   const load = useCallback(async () => {
@@ -59,7 +48,7 @@ export default function HistoryScreen() {
   useFocusEffect(
     useCallback(() => {
       load();
-    }, [load]),
+    }, [load])
   );
 
   const filtered = useMemo(() => {
@@ -68,18 +57,17 @@ export default function HistoryScreen() {
       if (favouritesOnly && !e.favourite) return false;
       if (!q) return true;
       return (
-        e.inputText.toLowerCase().includes(q) ||
-        e.result.translation.toLowerCase().includes(q)
+        e.inputText.toLowerCase().includes(q) || e.result.translation.toLowerCase().includes(q)
       );
     });
   }, [entries, query, favouritesOnly]);
 
   async function handleDelete(id: string) {
-    Alert.alert(t("history.deleteTitle"), undefined, [
-      { text: t("common.cancel"), style: "cancel" },
+    Alert.alert(t('history.deleteTitle'), undefined, [
+      { text: t('common.cancel'), style: 'cancel' },
       {
-        text: t("common.delete"),
-        style: "destructive",
+        text: t('common.delete'),
+        style: 'destructive',
         onPress: async () => setEntries(await deleteHistoryEntry(id)),
       },
     ]);
@@ -88,23 +76,20 @@ export default function HistoryScreen() {
   function handleClearAll() {
     const savedCount = entries.filter((e) => e.favourite).length;
     Alert.alert(
-      t("history.clearTitle"),
+      t('history.clearTitle'),
       savedCount > 0
-        ? t(
-            savedCount === 1
-              ? "history.clearKeepsSaved.one"
-              : "history.clearKeepsSaved.other",
-            { count: savedCount },
-          )
-        : t("history.cannotUndo"),
+        ? t(savedCount === 1 ? 'history.clearKeepsSaved.one' : 'history.clearKeepsSaved.other', {
+            count: savedCount,
+          })
+        : t('history.cannotUndo'),
       [
-        { text: t("common.cancel"), style: "cancel" },
+        { text: t('common.cancel'), style: 'cancel' },
         {
-          text: t("history.clearAll"),
-          style: "destructive",
+          text: t('history.clearAll'),
+          style: 'destructive',
           onPress: async () => setEntries(await clearHistory()),
         },
-      ],
+      ]
     );
   }
 
@@ -115,64 +100,48 @@ export default function HistoryScreen() {
   return (
     <SafeAreaView
       style={[styles.screen, { backgroundColor: background }]}
-      edges={["top", "bottom"]}
-    >
+      edges={['top']}>
       <View style={styles.header}>
-        <Text style={[styles.heading, { color: text }]}>
-          {t("history.title")}
-        </Text>
+        <Text style={[styles.heading, { color: text }]}>{t('history.title')}</Text>
         {entries.length > 0 && (
           <Pressable
             onPress={handleClearAll}
             accessibilityRole="button"
-            accessibilityLabel={t("history.clearTitle")}
-            style={styles.clearButton}
-          >
-            <Text style={{ color: danger, fontWeight: "600" }}>
-              {t("history.clearAll")}
-            </Text>
+            accessibilityLabel={t('history.clearTitle')}
+            style={styles.clearButton}>
+            <Text style={{ color: danger, fontWeight: '600' }}>{t('history.clearAll')}</Text>
           </Pressable>
         )}
       </View>
 
-      <View
-        style={[
-          styles.searchBox,
-          { backgroundColor: card, borderColor: border },
-        ]}
-      >
+      <View style={[styles.searchBox, { backgroundColor: card, borderColor: border }]}>
         <Ionicons name="search" size={18} color={mutedText} />
         <TextInput
           value={query}
           onChangeText={setQuery}
-          placeholder={t("history.search")}
+          placeholder={t('history.search')}
           placeholderTextColor={mutedText}
           style={[styles.searchInput, { color: text }]}
-          accessibilityLabel={t("history.search")}
+          accessibilityLabel={t('history.search')}
         />
       </View>
 
-      <View style={styles.filterRow}>
-        {(["All", "Saved"] as const).map((label) => {
-          const isActive = (label === "Saved") === favouritesOnly;
+      <View style={[styles.filterRow, { borderBottomColor: border }]}>
+        {(['All', 'Saved'] as const).map((label) => {
+          const isActive = (label === 'Saved') === favouritesOnly;
           return (
             <Pressable
               key={label}
-              onPress={() => setFavouritesOnly(label === "Saved")}
+              onPress={() => setFavouritesOnly(label === 'Saved')}
               accessibilityRole="button"
               accessibilityState={{ selected: isActive }}
-              style={[
-                styles.filterChip,
-                { borderColor: isActive ? tint : border },
-              ]}
-            >
+              style={[styles.filterChip, { borderColor: isActive ? tint : border }]}>
               <Text
                 style={{
                   color: isActive ? tint : mutedText,
-                  fontWeight: "600",
-                }}
-              >
-                {label === "All" ? t("history.all") : t("history.saved")}
+                  fontWeight: '600',
+                }}>
+                {label === 'All' ? t('history.all') : t('history.saved')}
               </Text>
             </Pressable>
           );
@@ -186,10 +155,10 @@ export default function HistoryScreen() {
         ListEmptyComponent={
           <Text style={[styles.empty, { color: mutedText }]}>
             {entries.length === 0
-              ? t("history.empty")
+              ? t('history.empty')
               : favouritesOnly && !query.trim()
-                ? t("history.emptySaved")
-                : t("history.noMatch")}
+                ? t('history.emptySaved')
+                : t('history.noMatch')}
           </Text>
         }
         renderItem={({ item }) => (
@@ -204,22 +173,24 @@ export default function HistoryScreen() {
 
       <Modal
         visible={selected !== null}
+        statusBarTranslucent
+        navigationBarTranslucent
         animationType="slide"
-        onRequestClose={() => setSelected(null)}
-      >
-        <SafeAreaView style={[styles.screen, { backgroundColor: background }]}>
+        onRequestClose={() => setSelected(null)}>
+        <SafeAreaView
+          style={[styles.screen, { backgroundColor: background }]}
+          edges={['top', 'bottom']}>
           <View style={styles.header}>
             <Text style={[styles.heading, { color: text }]}>
-              {selected?.kind === "conversation"
-                ? t("history.conversation")
-                : t("history.translation")}
+              {selected?.kind === 'conversation'
+                ? t('history.conversation')
+                : t('history.translation')}
             </Text>
             <Pressable
               onPress={() => setSelected(null)}
               accessibilityRole="button"
-              accessibilityLabel={t("common.close")}
-              style={styles.clearButton}
-            >
+              accessibilityLabel={t('common.close')}
+              style={styles.clearButton}>
               <Ionicons name="close" size={26} color={mutedText} />
             </Pressable>
           </View>
@@ -248,25 +219,25 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     paddingHorizontal: 20,
     paddingTop: 12,
   },
   heading: {
-    fontSize: 24,
-    fontWeight: "800",
+    fontSize: 26,
+    fontWeight: '800',
   },
   clearButton: {
     minHeight: 44,
     minWidth: 44,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   searchBox: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 8,
     marginHorizontal: 20,
     marginTop: 12,
@@ -280,10 +251,12 @@ const styles = StyleSheet.create({
     fontSize: 15,
   },
   filterRow: {
-    flexDirection: "row",
+    flexDirection: 'row',
     gap: 8,
-    marginHorizontal: 20,
+    paddingHorizontal: 20,
+    paddingBottom: 12,
     marginTop: 12,
+    borderBottomWidth: StyleSheet.hairlineWidth,
   },
   filterChip: {
     borderWidth: StyleSheet.hairlineWidth,
@@ -293,11 +266,11 @@ const styles = StyleSheet.create({
   },
   listContent: {
     paddingHorizontal: 20,
-    paddingTop: 12,
+    paddingTop: 4,
     paddingBottom: 32,
   },
   empty: {
-    textAlign: "center",
+    textAlign: 'center',
     marginTop: 48,
     fontSize: 14,
   },

@@ -10,6 +10,7 @@ import {
   View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Language } from '@/src/api/types';
 import { useT, type StringKey } from '@/src/i18n';
@@ -68,6 +69,7 @@ export function LanguagePickerModal({
   maxSelected = 3,
 }: Props) {
   const t = useT();
+  const insets = useSafeAreaInsets();
   const background = useThemeColor({}, 'background');
   const card = useThemeColor({}, 'card');
   const border = useThemeColor({}, 'border');
@@ -100,11 +102,17 @@ export function LanguagePickerModal({
   }
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={close}>
+    <Modal
+      visible={visible}
+      transparent
+      statusBarTranslucent navigationBarTranslucent 
+      animationType="slide"
+      onRequestClose={close}>
       <Pressable style={styles.backdrop} onPress={close} accessibilityLabel={t('common.close')}>
         <View />
       </Pressable>
-      <View style={[styles.sheet, { backgroundColor: background }]}>
+      <View
+        style={[styles.sheet, { backgroundColor: background, paddingBottom: insets.bottom + 12 }]}>
         <View style={[styles.header, { borderColor: border }]}>
           <Text style={[styles.title, { color: text }]}>{title ?? t('translate.translateIntoTitle')}</Text>
           {showMulti ? (
@@ -231,7 +239,6 @@ const styles = StyleSheet.create({
     maxHeight: '80%',
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
-    paddingBottom: 24,
   },
   header: {
     flexDirection: 'row',

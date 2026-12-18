@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useT } from '@/src/i18n';
 import { useThemeColor } from './Themed';
@@ -16,17 +17,24 @@ type Props = {
 /** A simple slide-up sheet with a title, close button and scrolling body. */
 export function BottomSheet({ visible, title, subtitle, onClose, children }: Props) {
   const t = useT();
+  const insets = useSafeAreaInsets();
   const background = useThemeColor({}, 'background');
   const border = useThemeColor({}, 'border');
   const text = useThemeColor({}, 'text');
   const mutedText = useThemeColor({}, 'mutedText');
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+    <Modal
+      visible={visible}
+      transparent
+      statusBarTranslucent navigationBarTranslucent 
+      animationType="slide"
+      onRequestClose={onClose}>
       <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel={t('common.close')}>
         <View />
       </Pressable>
-      <View style={[styles.sheet, { backgroundColor: background }]}>
+      <View
+        style={[styles.sheet, { backgroundColor: background, paddingBottom: insets.bottom + 12 }]}>
         <View style={[styles.header, { borderColor: border }]}>
           <View style={styles.titles}>
             <Text style={[styles.title, { color: text }]}>{title}</Text>
@@ -54,13 +62,13 @@ export function BottomSheet({ visible, title, subtitle, onClose, children }: Pro
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
+    paddingTop: 48,
     backgroundColor: 'rgba(0,0,0,0.4)',
   },
   sheet: {
     maxHeight: '80%',
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
-    paddingBottom: 24,
   },
   header: {
     flexDirection: 'row',

@@ -13,7 +13,7 @@ const en = {
   'translate.document': 'Document',
   'translate.conversation': 'Conversation',
   'translate.targetLabel': 'Target language: {language}',
-  'translate.translateInto': 'Translate into: ',
+  'translate.translateInto': 'Translate into',
   'translate.toneLabel': 'Tone: {tone}',
   'translate.button': 'Translate',
   'translate.limitReached':
@@ -144,7 +144,7 @@ const hi: Record<Keys, string> = {
   'translate.document': 'दस्तावेज़',
   'translate.conversation': 'बातचीत',
   'translate.targetLabel': 'अनुवाद की भाषा: {language}',
-  'translate.translateInto': 'इसमें अनुवाद करें: ',
+  'translate.translateInto': 'इसमें अनुवाद करें',
   'translate.toneLabel': 'लहजा: {tone}',
   'translate.button': 'अनुवाद करें',
   'translate.limitReached':
@@ -266,7 +266,7 @@ const te: Record<Keys, string> = {
   'translate.document': 'డాక్యుమెంట్',
   'translate.conversation': 'సంభాషణ',
   'translate.targetLabel': 'అనువాద భాష: {language}',
-  'translate.translateInto': 'ఇందులోకి అనువదించు: ',
+  'translate.translateInto': 'ఇందులోకి అనువదించు',
   'translate.toneLabel': 'టోన్: {tone}',
   'translate.button': 'అనువదించు',
   'translate.limitReached':

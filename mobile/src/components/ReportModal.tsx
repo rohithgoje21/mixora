@@ -37,7 +37,12 @@ export function ReportModal({ visible, onClose, onSubmit }: Props) {
   }
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+    <Modal
+      visible={visible}
+      transparent
+      statusBarTranslucent navigationBarTranslucent 
+      animationType="fade"
+      onRequestClose={onClose}>
       <View style={styles.backdrop}>
         <View style={[styles.sheet, { backgroundColor: background, borderColor: border }]}>
           <Text style={[styles.title, { color: text }]}>{t('results.reportTitle')}</Text>

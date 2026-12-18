@@ -65,6 +65,7 @@ export function ConversationHalf({
   const border = useThemeColor({}, 'border');
   const card = useThemeColor({}, 'card');
   const tint = useThemeColor({}, 'tint');
+  const primaryFill = useThemeColor({}, 'primary');
   const danger = useThemeColor({}, 'danger');
   const scrollRef = useRef<ScrollViewInstance>(null);
 
@@ -205,7 +206,7 @@ export function ConversationHalf({
           accessibilityState={{ disabled: micDisabled }}
           style={[
             styles.micButton,
-            { backgroundColor: capturing ? danger : tint },
+            { backgroundColor: capturing ? danger : primaryFill },
             micDisabled && styles.micDisabled,
           ]}>
           <Ionicons name={capturing ? 'stop' : 'mic'} size={34} color="#fff" />

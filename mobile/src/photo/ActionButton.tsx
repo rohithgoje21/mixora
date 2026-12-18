@@ -16,6 +16,7 @@ type Props = {
 /** A big, full-width button with an icon, used by the photo and document screens. */
 export function ActionButton({ icon, label, onPress, primary, disabled }: Props) {
   const tint = useThemeColor({}, 'tint');
+  const primaryFill = useThemeColor({}, 'primary');
   const border = useThemeColor({}, 'border');
   const card = useThemeColor({}, 'card');
   const color = primary ? '#fff' : tint;
@@ -30,7 +31,7 @@ export function ActionButton({ icon, label, onPress, primary, disabled }: Props)
       style={({ pressed }) => [
         styles.button,
         primary
-          ? { backgroundColor: tint, borderColor: tint }
+          ? { backgroundColor: primaryFill, borderColor: primaryFill }
           : { backgroundColor: card, borderColor: border },
         (pressed || disabled) && styles.dimmed,
       ]}>

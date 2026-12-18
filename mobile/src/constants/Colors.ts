@@ -9,6 +9,8 @@ export default {
     card: '#f5f6f8',
     border: '#e2e5ea',
     tint: tintColorLight,
+    // Fill for buttons with white text on them (tint is too light in dark mode).
+    primary: '#2f6fed',
     tabIconDefault: '#9aa3b2',
     tabIconSelected: tintColorLight,
     danger: '#d1392f',
@@ -21,6 +23,7 @@ export default {
     card: '#1a1d23',
     border: '#2a2e36',
     tint: tintColorDark,
+    primary: '#2f6fed',
     tabIconDefault: '#6b7383',
     tabIconSelected: tintColorDark,
     danger: '#ff6b60',

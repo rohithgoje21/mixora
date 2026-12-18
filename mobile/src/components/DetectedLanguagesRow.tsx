@@ -1,4 +1,4 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { useT } from '@/src/i18n';
 import { useThemeColor } from './Themed';
@@ -21,7 +21,7 @@ export function DetectedLanguagesRow({ languages, selected, onSelect, englishLet
   return (
     <View style={styles.container}>
       <Text style={[styles.heading, { color: mutedText }]}>{t('results.detectedLanguages')}</Text>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+      <View style={styles.chips}>
         {languages.map((language) => (
           <LanguageChip
             key={language}
@@ -32,7 +32,7 @@ export function DetectedLanguagesRow({ languages, selected, onSelect, englishLet
             onPress={() => onSelect(selected === language ? null : language)}
           />
         ))}
-      </ScrollView>
+      </View>
     </View>
   );
 }
@@ -40,6 +40,11 @@ export function DetectedLanguagesRow({ languages, selected, onSelect, englishLet
 const styles = StyleSheet.create({
   container: {
     marginTop: 16,
+  },
+  chips: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    rowGap: 8,
   },
   heading: {
     fontSize: 12,

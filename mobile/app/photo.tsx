@@ -37,6 +37,7 @@ export default function PhotoScreen() {
   const border = useThemeColor({}, 'border');
   const card = useThemeColor({}, 'card');
   const tint = useThemeColor({}, 'tint');
+  const primaryFill = useThemeColor({}, 'primary');
   const danger = useThemeColor({}, 'danger');
 
   // `uri`: an image shared into Mixora. `target`: chosen on the Translate tab.
@@ -343,7 +344,7 @@ export default function PhotoScreen() {
               accessibilityState={{ disabled: !extracted.trim() }}
               style={[
                 styles.footerButton,
-                { backgroundColor: tint },
+                { backgroundColor: primaryFill },
                 !extracted.trim() && styles.disabled,
               ]}>
               <Text style={styles.primaryLabel}>{t('photo.translate')}</Text>

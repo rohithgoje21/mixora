@@ -12,6 +12,7 @@ export type ProcessTextProps = {
 declare class NativeProcessTextAction extends NativeModule {
   replaceText(text: string): boolean;
   closeProcessText(): boolean;
+  setSystemBarsDark?(dark: boolean): boolean;
 }
 
 const ProcessTextAction = requireNativeModule<NativeProcessTextAction>('ProcessTextAction');
@@ -19,6 +20,14 @@ const ProcessTextAction = requireNativeModule<NativeProcessTextAction>('ProcessT
 /** Replaces the selection in the other app with `text` and closes the sheet. */
 export function replaceText(text: string): boolean {
   return ProcessTextAction.replaceText(text);
+}
+
+/**
+ * Matches the system bars to the app's theme. A no-op on builds made before
+ * this native function existed.
+ */
+export function setSystemBarsDark(dark: boolean): void {
+  ProcessTextAction.setSystemBarsDark?.(dark);
 }
 
 /** Closes the sheet without changing anything in the other app. */
